@@ -4,11 +4,14 @@ import { siteConfig } from "@/config";
 import { asides, greetings } from "@/config/tavernConfig";
 import { getSortedPostsList } from "@/utils/content-utils";
 import { getPostUrlBySlug } from "@/utils/url-utils";
+import KeeperPortrait from "./KeeperPortrait.astro";
+import MagicShelf from "./MagicShelf.astro";
 import PixelIcon from "./PixelIcon.astro";
 
-const destinations = (await getSortedPostsList())
-	.filter(({ data }) => !data.draft && !data.hidden && !data.password)
-	.map(({ id }) => getPostUrlBySlug(id));
+const posts = (await getSortedPostsList()).filter(
+	({ data }) => !data.draft && !data.hidden && !data.password,
+);
+const destinations = posts.map(({ id }) => getPostUrlBySlug(id));
 const lineCount = asides.flat().length;
 ---
 
@@ -51,6 +54,8 @@ const lineCount = asides.flat().length;
 				<i class="glint"></i><span>随机读一篇</span>
 			</a>
 		)}
+		<MagicShelf posts={posts} />
+		<KeeperPortrait />
 		<button type="button" class="wall-prints" aria-label="查看墙上的照片" aria-controls="tavern-album" aria-haspopup="dialog">
 			<i class="glint"></i>
 		</button>
@@ -101,10 +106,25 @@ const lineCount = asides.flat().length;
 			}
 			const talk = this.querySelector<HTMLElement>(".cat-talk")!;
 			const heart = this.querySelector<HTMLElement>(".cat-pat")!;
+			// 对白说完后让出墙面，给相框和书架留出空间。
+			let hideTalk: number;
+			const speak = ({ text, hint }: (typeof greetings)[number]) => {
+				clearTimeout(hideTalk);
+				talk.textContent = text;
+				talk.toggleAttribute("data-speaking", true);
+				if (hint) this.dataset.hint = hint;
+				else delete this.dataset.hint;
+				hideTalk = window.setTimeout(() => {
+					talk.removeAttribute("data-speaking");
+					delete this.dataset.hint;
+				}, 2800);
+			};
+			speak(greetings[0]);
+			signal.addEventListener("abort", () => clearTimeout(hideTalk));
 			let next = 1;
 			this.querySelector(".innkeeper")!.addEventListener("click", () => {
-				const lines = door?.offsetWidth ? greetings : greetings.filter(line => !line.needsDoor);
-				talk.textContent = lines[next++ % lines.length].text;
+				const lines = door?.offsetWidth ? greetings : greetings.filter(line => line.hint !== "door");
+				speak(lines[next++ % lines.length]);
 				if (motion.matches) return;
 				heart.getAnimations().forEach(animation => animation.cancel());
 				heart.animate([

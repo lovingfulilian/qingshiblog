@@ -41,6 +41,12 @@ pnpm build
 pnpm preview
 ```
 
+首页的两块挂牌需要 Cloudflare Worker。要同时预览页面和接口，在 `pnpm build` 后运行 `pnpm exec wrangler dev --local --port 4384`，打开 [本地旅店](http://127.0.0.1:4384/)。单独运行 Astro 只预览静态页面。
+
+天气取自 [Open-Meteo](https://open-meteo.com/)，城市搜索使用 GeoNames 数据。正式站用 Cloudflare 提供的网络出口城市和粗略坐标查询，不申请设备定位。手动切换的城市保存在浏览器中。本地默认预览上海的天气。
+
+浏览量按域名分别累计，每次打开页面计一次，按北京时间换日。计数器只在 Durable Object 中保存日期、当日和累计次数。本地数据和正式站相互独立。
+
 ## 许可
 
 代码采用 [MIT 许可证](LICENSE)。博客文章按站内标注的 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可分享。第三方素材遵循各自的授权条款。

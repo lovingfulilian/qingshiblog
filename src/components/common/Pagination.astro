@@ -1,6 +1,5 @@
 ---
 import type { Page } from "astro";
-import { Icon } from "astro-icon/components";
 import PageJump from "@/components/common/PageJump.svelte";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
@@ -8,11 +7,12 @@ import { url } from "@/utils/url-utils";
 
 interface Props {
 	page: Page;
+	firstPageHash?: string;
 	class?: string;
 	style?: string;
 }
 
-const { page, style } = Astro.props;
+const { page, style, firstPageHash = "" } = Astro.props;
 
 const HIDDEN = -1;
 
@@ -21,7 +21,7 @@ const className = Astro.props.class;
 const ADJ_DIST = 2;
 const VISIBLE = ADJ_DIST * 2 + 1;
 
-// for test
+// 可见页码在首尾自动补齐。
 let count = 1;
 let l = page.currentPage;
 let r = page.currentPage;
@@ -39,7 +39,7 @@ while (r + 1 <= page.lastPage && count < VISIBLE) {
 	r++;
 }
 
-let pages: number[] = [];
+const pages: number[] = [];
 if (l > 1) pages.push(1);
 if (l === 3) pages.push(2);
 if (l > 3) pages.push(HIDDEN);
@@ -48,197 +48,128 @@ if (r < page.lastPage - 2) pages.push(HIDDEN);
 if (r === page.lastPage - 2) pages.push(page.lastPage - 1);
 if (r < page.lastPage) pages.push(page.lastPage);
 
-const getPageUrl = (p: number) => {
-	if (p === 1) return "/";
-	return `/${p}/`;
+const firstPage = url("/") + firstPageHash;
+const getPageUrl = (p: number) => (p === 1 ? firstPage : url(`/${p}/`));
+const jumpProps = {
+	currentPage: page.currentPage,
+	lastPage: page.lastPage,
+	hrefTemplate: url("/{page}/"),
+	hrefFirst: firstPage,
 };
-
-// 传给 PageJump island 的跳转模板。函数没法跨 island 边界传，只能给字符串
-const jumpHrefTemplate = url("/{page}/");
-const jumpHrefFirst = url("/");
 ---
 
-<div class:list={[className, "pagination-wrapper flex flex-col gap-4 items-center"]} style={style}>
-  <!-- 分页控件 -->
-  <div class="flex flex-row gap-3 justify-center" role="navigation" aria-label={i18n(I18nKey.postList)}>
-    <!-- 移动端简化版分页 -->
-    <div class="mobile-pagination flex items-center gap-3">
-      <a
-        href={page.url.prev || "#"}
-        aria-label={i18n(I18nKey.paginationPrev)}
-        aria-disabled={!page.url.prev ? "true" : "false"}
-        tabindex={!page.url.prev ? "-1" : "0"}
-        class:list={[
-          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11",
-          {
-            disabled: !page.url.prev,
-            "opacity-50": !page.url.prev,
-            "cursor-not-allowed": !page.url.prev,
-          },
-        ]}
-      >
-        <Icon is:inline
-          name="material-symbols:chevron-left-rounded"
-          class="text-[1.75rem]"
-          aria-hidden="true"
-        />
-      </a>
-
-      <div class="btn-card flex items-center rounded-(--radius-large) px-4 h-11 gap-1.5">
-        <PageJump
-          client:load
-          variant="current"
-          currentPage={page.currentPage}
-          lastPage={page.lastPage}
-          hrefTemplate={jumpHrefTemplate}
-          hrefFirst={jumpHrefFirst}
-        />
-        <span class="text-sm text-neutral-500 dark:text-neutral-500">/</span>
-        <span class="text-base font-bold text-neutral-700 dark:text-neutral-300">{page.lastPage}</span>
-      </div>
-
-      <a
-        href={page.url.next || "#"}
-        aria-label={i18n(I18nKey.paginationNext)}
-        aria-disabled={!page.url.next ? "true" : "false"}
-        tabindex={!page.url.next ? "-1" : "0"}
-        class:list={[
-          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11",
-          {
-            disabled: !page.url.next,
-            "opacity-50": !page.url.next,
-            "cursor-not-allowed": !page.url.next,
-          },
-        ]}
-      >
-        <Icon is:inline
-          name="material-symbols:chevron-right-rounded"
-          class="text-[1.75rem]"
-          aria-hidden="true"
-        />
-      </a>
-    </div>
-
-    <!-- 桌面端完整版分页 -->
-    <div class="desktop-pagination flex items-center gap-3">
-      <a
-        href={page.url.prev || "#"}
-        aria-label={i18n(I18nKey.paginationPrev)}
-        aria-disabled={!page.url.prev ? "true" : "false"}
-        tabindex={!page.url.prev ? "-1" : "0"}
-        class:list={[
-          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11",
-          {
-            disabled: !page.url.prev,
-            "opacity-50": !page.url.prev,
-            "cursor-not-allowed": !page.url.prev,
-          },
-        ]}
-      >
-        <Icon is:inline
-          name="material-symbols:chevron-left-rounded"
-          class="text-[1.75rem]"
-          aria-hidden="true"
-        />
-      </a>
-      {
-        pages.map((p) => {
-          if (p == HIDDEN)
-            return (
-              <PageJump
-                client:load
-                variant="ellipsis"
-                currentPage={page.currentPage}
-                lastPage={page.lastPage}
-                hrefTemplate={jumpHrefTemplate}
-                hrefFirst={jumpHrefFirst}
-              />
-            );
-          if (p == page.currentPage)
-            return (
-              <div
-                class="h-11 w-11 rounded-(--radius-large) bg-(--primary) flex items-center justify-center
-                        font-bold text-white dark:text-black/70"
-                aria-current="page"
-              >
-                {p}
-              </div>
-            );
-          return (
-            <a
-              href={url(getPageUrl(p))}
-              aria-label={`${i18n(I18nKey.paginationPage)} ${p}`}
-              class="btn-card w-11 h-11 rounded-(--radius-large) overflow-hidden active:scale-[0.85] font-bold text-neutral-700 dark:text-neutral-300"
-            >
-              {p}
-            </a>
-          );
-        })
-      }
-      <a
-        href={page.url.next || "#"}
-        aria-label={i18n(I18nKey.paginationNext)}
-        aria-disabled={!page.url.next ? "true" : "false"}
-        tabindex={!page.url.next ? "-1" : "0"}
-        class:list={[
-          "btn-card overflow-hidden rounded-(--radius-large) text-(--primary) w-11 h-11",
-          {
-            disabled: !page.url.next,
-            "opacity-50": !page.url.next,
-            "cursor-not-allowed": !page.url.next,
-          },
-        ]}
-      >
-        <Icon is:inline
-          name="material-symbols:chevron-right-rounded"
-          class="text-[1.75rem]"
-          aria-hidden="true"
-        />
-      </a>
-    </div>
-  </div>
-</div>
+<nav
+	class:list={[className, "pagination-wrapper"]}
+	style={style}
+	aria-label={i18n(I18nKey.postList)}
+	data-pagefind-ignore
+>
+	<div class="controls">
+		<a
+			class="key step prev"
+			href={page.url.prev ? getPageUrl(page.currentPage - 1) : undefined}
+			rel="prev"
+			aria-label={i18n(I18nKey.paginationPrev)}
+			aria-disabled={!page.url.prev}
+		>
+			<span aria-hidden="true"></span>{i18n(I18nKey.paginationPrev)}
+		</a>
+		<div class:list={["pages", { many: page.lastPage > 3 }]}>
+			{pages.map(p => {
+				if (p === HIDDEN) return (
+					<div class="key jump">
+						<PageJump client:load variant="ellipsis" {...jumpProps} />
+					</div>
+				);
+				if (p === page.currentPage) return (
+					<span class="key current" aria-current="page">{p}</span>
+				);
+				return (
+					<a class="key" href={getPageUrl(p)} aria-label={`${i18n(I18nKey.paginationPage)} ${p}`}>
+						{p}
+					</a>
+				);
+			})}
+		</div>
+		{page.lastPage > 3 && (
+			<div class="key compact" aria-current="page">
+				<PageJump client:load variant="current" {...jumpProps} />
+				<span>/</span>{page.lastPage}
+			</div>
+		)}
+		<a
+			class="key step next"
+			href={page.url.next ? getPageUrl(page.currentPage + 1) : undefined}
+			rel="next"
+			aria-label={i18n(I18nKey.paginationNext)}
+			aria-disabled={!page.url.next}
+		>
+			{i18n(I18nKey.paginationNext)}<span aria-hidden="true"></span>
+		</a>
+	</div>
+</nav>
 
 <style>
-  .pagination-wrapper {
-    max-width: 100%;
-  }
-
-  .mobile-pagination {
-    display: flex;
-    padding: 0 1rem;
-  }
-
-  .desktop-pagination {
-    display: none;
-  }
-
-  @media (min-width: 1024px) {
-    .mobile-pagination {
-      display: none;
-    }
-    .desktop-pagination {
-      display: flex;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .mobile-pagination {
-      padding: 0 0.5rem;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .mobile-pagination {
-      padding: 0 0.25rem;
-    }
-  }
-
-  @media (hover: none) and (pointer: coarse) {
-    .mobile-pagination a,
-    .mobile-pagination div {
-      min-height: 44px;
-      min-width: 44px;
-    }
-  }
+	.pagination-wrapper {
+		container-type:inline-size;
+		width:100%;
+		padding:12px 0 18px;
+	}
+	.controls, .pages {
+		display:flex;
+		align-items:center;
+		justify-content:center;
+		gap:8px;
+	}
+	.key {
+		display:inline-flex;
+		align-items:center;
+		justify-content:center;
+		min-width:44px;
+		height:44px;
+		font:20px/1 var(--tavern-pixel);
+		color:#ffe8b6;
+		background:linear-gradient(#582930, #381923);
+		border:2px solid #32111a;
+		box-shadow:inset 0 0 0 2px #bf7744, inset 0 4px #ffca77, inset 0 -5px #6a3326, 0 3px #220e17;
+		border-radius:4px;
+	}
+	.key.current {
+		color:#401923;
+		background:#ffbf5e;
+		box-shadow:inset 0 0 0 2px #ffdc8a, inset 0 5px #fff1b7, inset 0 -6px #de7336, 0 3px #220e17;
+	}
+	.key[href]:hover, .jump:hover { filter:brightness(1.22); }
+	.key:focus-visible, .key:focus-within { outline:3px solid #fff0ac; outline-offset:2px; }
+	.key[aria-disabled="true"] {
+		color:#b89986;
+		background:#382026;
+		box-shadow:inset 0 0 0 2px #84513a, 0 3px #220e17;
+	}
+	.step {
+		font-size:17px;
+		gap:9px;
+		padding-inline:14px;
+	}
+	.step span {
+		width:9px;
+		height:15px;
+		background:currentColor;
+		clip-path:polygon(0 0,33.33% 0,33.33% 20%,66.67% 20%,66.67% 40%,100% 40%,100% 60%,66.67% 60%,66.67% 80%,33.33% 80%,33.33% 100%,0 100%);
+	}
+	.prev span { scale:-1 1; }
+	.compact { display:none; gap:6px; padding-inline:14px; }
+	.key :global(:is(button, input)) { color:inherit; }
+	.key :global(.btn-card) { background:transparent; }
+	/* 按文章栏的实际宽度切换，三栏下也给页码留足空间。 */
+	@container (max-width: 710px) {
+		.pages.many { display:none; }
+		.compact { display:inline-flex; }
+	}
+	@container (max-width: 400px) {
+		.step { padding-inline:7px; gap:5px; font-size:15px; }
+	}
+	@container (max-width: 330px) {
+		.step { font-size:0; padding:0; gap:0; }
+	}
 </style>

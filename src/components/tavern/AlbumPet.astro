@@ -1,0 +1,294 @@
+---
+// 与旅店图标共用像素画法。后层画耳朵或尾巴，前层画翅膀，脚掌始终落在最后一行。
+const colors: Record<string, string> = {
+	K: "#271329",
+	D: "#61303d",
+	B: "#9e4b3b",
+	O: "#f17836",
+	G: "#ffb444",
+	Y: "#ffdf81",
+	C: "#f3bd8e",
+	W: "#fff2ce",
+	V: "#fffbea",
+	F: "#fa8171",
+	P: "#ffaab2",
+	R: "#d53f4e",
+	T: "#a94a60",
+	X: "#ca8073",
+	N: "#435185",
+	L: "#6598ca",
+	S: "#91dddb",
+	I: "#bdfbf0",
+	Q: "#287476",
+	J: "#42bd9d",
+	A: "#87e4aa",
+};
+
+// 同色的连续像素合并为一条路径，页面只输出选中动物的 SVG。
+function pixels(x: number, y: number, rows: string[]) {
+	const paths: Record<string, string> = {};
+	for (const [j, row] of rows.entries()) {
+		for (const run of row.matchAll(/([A-Z])\1*/g)) {
+			const color = run[1];
+			const start = x + run.index;
+			paths[color] ??= "";
+			paths[color] += `M${start} ${y + j}h${run[0].length}v1H${start}Z`;
+		}
+	}
+	return Object.entries(paths);
+}
+
+const sprites = {
+	bunny: {
+		width: 21,
+		height: 24,
+		eyes: [[10, 11], [16, 11]],
+		phase: -1.7,
+		back: pixels(4, 0, [
+			".KKK.....KKK",
+			"KVWWK...KVWWK",
+			"KVPPWK..KVFWK",
+			"KWPFPK..KWPWK",
+			"KWPFWK..KWPWK",
+			"KWPFPWK.KWPWK",
+			".KWPFPK.KWCWK",
+			".KWWCCKKKCCCK",
+			"..KCCCCCCCCK",
+		]),
+		body: pixels(0, 6, [
+			".........KKKKKKKK",
+			"........KWWVVVVWWKK",
+			".......KWVVVWWWWWWWK",
+			"......KWVVWWWWWWWWWK",
+			".....KWWWWWWWWWWWWWWK",
+			".....KVWWWWWWWWWWWWWK",
+			"....KVWWWWWWWWWWWWWWK",
+			"....KWWPPWWWWWWWWWPPK",
+			"....KCWPPWWWWDDWWWPPK",
+			".....KCWWWWWWWWWWWWCK",
+			"......KXCCCCCWWWCCCK",
+			".....KKRFFFRRRRRRRK",
+			".KKKKDFFRRRTKKGRKCK",
+			"KVWWKKRTTKWWKYYKCWK",
+			"KWCCKWWCXCWWCKKWWCK",
+			".KKKXCCCKCCCCWKCCK",
+			"....KKKKWWCKKKWWCK",
+			"........KKK...KKK",
+		]),
+	},
+	bird: {
+		width: 22,
+		height: 17,
+		eyes: [[16, 4]],
+		phase: -4.1,
+		back: pixels(0, 7, [
+			"KKKK",
+			"KLILKKK",
+			".KSLLSLKK",
+			"..KLLNLLLK",
+			".KSNNNNKK",
+			"..KKKKK",
+		]),
+		body: pixels(3, 0, [
+			"........KKKKK",
+			"......KKISSSSKK",
+			".....KISSSSSSSLK",
+			"....KISSSSSSLLLK",
+			"....KSSSSSSSSSLLK",
+			"...KSSSSSWWWWWWWKK",
+			"...KSSSWWWWWWWWWKGK",
+			"..KSLSSWWWWWWWWWOKK",
+			".KSSLLWWWWPPWWWCK",
+			".KLLLLWWWWWWWWWCK",
+			"KLNNNLWWWWWWWWCCK",
+			"KNNNNLLWWWWWWCCK",
+			".KKNNNLLCCCCCCK",
+			"...KKKKCCCCCCK",
+			".....KKOKKKOK",
+			".....KOGKKOGKK",
+			".....KKKKKKKKK",
+		]),
+		front: pixels(3, 6, [
+			".....KKKK",
+			"...KKISSLK",
+			".KKISSLLLK",
+			"KLSSLLNLK",
+			"KLLNNNLK",
+			".KNNNKK",
+			"..KKK",
+		]),
+	},
+	kitten: {
+		width: 25,
+		height: 18,
+		eyes: [[14, 7], [20, 7]],
+		phase: -0.6,
+		back: pixels(0, 3, [
+			"..KKK",
+			".KWWWK",
+			"KWWCCK",
+			"KWCCKK",
+			"KGBK",
+			"KGGK",
+			"KBBK",
+			".KGGK",
+			".KOGGKK",
+			"..KBOOGKKK",
+			"...KKBOGGKK",
+			".....KKKKKK",
+		]),
+		body: pixels(4, 0, [
+			"......KK...........KK",
+			"......KOKK.......KKGK",
+			"......KWPGKKKKKKKGPWK",
+			"......KWPPGOGOGOGPPWK",
+			"......KWWWGGGOGGGWWWK",
+			"......KWVWWGWWWGWWWK",
+			".....KWWWGWWWWWWGWWK",
+			"...KKKWWWWWWWWWWWWWWK",
+			"..KYYKWWWWWWWWWWWWWWK",
+			".KOOGOKWPPWWWWWWWWPPK",
+			".KOGGOKWPPWWWDDWWWPPK",
+			"KGGOOOKCCWWWWWWWWWCK",
+			"KGOOGOGKKCCCCCCCCKK",
+			"KOGGOGGDKJJJJJJJK",
+			"KOOGOGCCKQAQKGKCK",
+			".KBOOCCCKWWCKKWCWK",
+			"..KWWCKKKWWCKWWCK",
+			"...KKK...KKK.KKK",
+		]),
+	},
+	chick: {
+		width: 17,
+		height: 16,
+		eyes: [[8, 5], [13, 5]],
+		phase: -2.4,
+		back: pixels(4, 0, [
+			"..KK.KK",
+			"KKYYKYK",
+			".KYYYKK",
+			"..KKYK",
+		]),
+		body: pixels(0, 2, [
+			"......KYYYKKK",
+			"....KKWYYYYYYK",
+			"...KWYYGGGGGGYK",
+			"..KWYYGGGGGGGGGK",
+			"..KYYGGGGGGGGGGK",
+			"..KYGGGGGGGGGGGGK",
+			".KYGGGFFGGGOOGGFK",
+			".KYGGGFFYYOGGOYFK",
+			"KGYGGGGYWWWOOWWGK",
+			"KOGOGGGWWWWWWWWGK",
+			".KOGOOOYYYYYYYYK",
+			"..KKOOOGGGGGGKK",
+			"....KKBGKKKBGKK",
+			".....KKKK.KKKK",
+		]),
+		front: pixels(0, 6, [
+			"....KK",
+			"..KKYYK",
+			".KYYGGK",
+			".KGGGOK",
+			"..KOOK",
+			"...KK",
+		]),
+	},
+	pup: {
+		width: 25,
+		height: 18,
+		eyes: [[14, 6], [19, 6]],
+		phase: -3.2,
+		back: pixels(0, 6, [
+			".KKK",
+			"KWWCK",
+			"KWWCKK",
+			".KCCOOK",
+			".KCOGGK",
+			"..KOGGKK",
+			"...KBBOGK",
+			"....KKKKK",
+		]),
+		body: pixels(3, 0, [
+			".........KKKKKKKK",
+			".......KKGGGGWGGGK",
+			".....KKGGGGGWWWGOGKK",
+			"....KOGOGGGGWWWGGOGOK",
+			"...KOGGOOGGWWWWGGGOBK",
+			"...KOGOOOGGWVWWGGGOOBK",
+			"...KGOOOBKWWWVWWGGGOBK",
+			"...KGOOOBKWWWWWWGGGOBK",
+			"..KKBOOOBKWWWWWWWWWKK",
+			".KGGKOBBKPPWWKKKWWPPK",
+			"KYYGGKKKWPPWWWKWWWPPK",
+			"KGGGOOOKCWWWWWWWWWCK",
+			"KOGGOOOBKCCCCCCCCKK",
+			"KOOGGOOBKRRRRRRYKK",
+			"KBOOGGCCKFRRTKYKCK",
+			".KBOOCCCKWWCKWWCK",
+			"..KWWCKKKWWCKWWCK",
+			"...KKK...KKK.KKK",
+		]),
+	},
+};
+
+interface Props {
+	kind: keyof typeof sprites;
+}
+
+const { kind } = Astro.props;
+const pet = sprites[kind];
+---
+
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox={`0 0 ${pet.width} ${pet.height}`}
+	width="100%"
+	style={`--pet-phase:${pet.phase}s`}
+	shape-rendering="crispEdges"
+	aria-hidden="true"
+	focusable="false"
+>
+	<g class="rear">
+		{pet.back.map(([color, d]) => <path fill={colors[color]} d={d} />)}
+	</g>
+	{pet.body.map(([color, d]) => <path fill={colors[color]} d={d} />)}
+	{"front" in pet && (
+		<g class="wing">
+			{pet.front.map(([color, d]) => <path fill={colors[color]} d={d} />)}
+		</g>
+	)}
+	<g class="eyes">
+		{pet.eyes.map(([x, y]) => (
+			<g transform={`translate(${x} ${y})`}>
+				<path fill={colors.K} d="M0 0h2v3H0z" />
+				<path fill={colors.V} d="M0 0h1v1H0z" />
+			</g>
+		))}
+	</g>
+</svg>
+
+<style>
+	svg { display: block; height: auto; }
+	@media (prefers-reduced-motion: no-preference) {
+		.rear { animation: album-pet-twitch 3.2s steps(1) var(--pet-phase) infinite; }
+		.wing { animation: album-pet-flutter 2.6s steps(1) var(--pet-phase) infinite; }
+		.eyes {
+			transform-box: fill-box;
+			transform-origin: bottom;
+			animation: album-pet-blink 5.2s steps(1) var(--pet-phase) infinite;
+		}
+	}
+	@keyframes album-pet-twitch {
+		0%, 30%, 84% { transform: none; }
+		23%, 74% { transform: translateY(1px); }
+	}
+	@keyframes album-pet-flutter {
+		0%, 29%, 43% { transform: none; }
+		22%, 36% { transform: translateY(-1px); }
+	}
+	@keyframes album-pet-blink {
+		0%, 66% { transform: none; }
+		63% { transform: scaleY(.3333); }
+	}
+</style>

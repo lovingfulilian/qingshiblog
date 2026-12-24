@@ -1,0 +1,171 @@
+---
+import { getImage } from "astro:assets";
+import cottage from "@/assets/images/tavern/cottage.png";
+import panorama from "@/assets/images/tavern/cottage-panorama.png";
+
+const [portrait, landscape] = await Promise.all(
+	[cottage, panorama].map(src => getImage({ src, format: "webp", quality: 89 })),
+);
+// 坐标相对于左右露出的景色。两边的星光、落叶错开，翻页时位置保持不变。
+const edges = [
+	{
+		side: "west",
+		stars: [[26, 16], [79, 21], [58, 32], [15, 41], [86, 54], [32, 61], [60, 69], [9, 81], [77, 87], [46, 95]],
+		leaves: [[57, 10], [22, 32], [74, 55], [42, 78]],
+	},
+	{
+		side: "east",
+		stars: [[62, 12], [11, 23], [77, 31], [42, 44], [89, 49], [16, 58], [64, 66], [37, 75], [84, 84], [18, 93]],
+		leaves: [[31, 14], [77, 37], [50, 59], [18, 75]],
+	},
+];
+---
+
+<tavern-vista aria-hidden="true" style={`--cottage:url("${portrait.src}");--panorama:url("${landscape.src}")`}>
+	<div class="town"></div>
+	{edges.map(({side, stars, leaves}, index) => (
+		<div class:list={["view", side]}>
+			{stars.map(([x,y], i) => (
+				<i style={`left:${x}%;top:${y}%;animation-delay:-${i * 1.67 + index * 2.3}s;animation-duration:${4 + (i % 4)}s`}></i>
+			))}
+			{leaves.map(([x,y], i) => (
+				<svg
+					style={`left:${x}%;top:${y}%;animation-delay:-${i * 2.4 + index * 3.6 + 1}s;animation-duration:${9 + (i % 3)}s`}
+					viewBox="0 0 14 11" fill="currentColor" shape-rendering="crispEdges"
+				>
+					<path fill="#78321f" d="M14 0v3h-1v3h-1v1h-1v1H9v1H4v1H2v1H0V9h2V8h1V5h1V4h1V3h2V2h3V1h2V0Z"/>
+					<path d="M13 1v2h-1v2h-1v2H9v1H4V5h1V4h2V3h3V2h2V1Z"/>
+					<path fill="#fff7b6" d="M4 7V5h1V4h2V3h3v1H8v1H6v1H5v1Z"/>
+					<path fill="#bb4523" d="M3 8V7h3V6h2V5h2v1H9v1H7v1Z"/>
+				</svg>
+			))}
+		</div>
+	))}
+</tavern-vista>
+
+<style>
+	tavern-vista {
+		/* 固定庭院，使用稳定的视口高度，避免手机地址栏收起时画面缩放。 */
+		position:fixed;
+		inset:0 0 auto;
+		height:100vh;
+		height:100lvh;
+		contain:strict;
+		background-color:var(--page-bg);
+		display:none;
+		z-index:0;
+		overflow:hidden;
+		pointer-events:none;
+	}
+	:global(body:has(#tavern-posts)) tavern-vista { display:block; }
+	.town {
+		position:absolute;
+		top:min(-12px,calc(56vh - 23.5vw - 12px));
+		left:50%;
+		translate:-50% 0;
+		width:max(100% + 24px,161vh);
+		height:max(112% + 24px,47vw + 24px);
+		--scene:var(--panorama);
+		--kitchen:5.8% 47.5%;
+		--porch:11.1% 45.5%;
+		--cabin:93.2% 49.7%;
+	}
+	.town::before, .town::after {
+		content:"";
+		position:absolute;
+		inset:0;
+	}
+	.town::before {
+		background:var(--scene) center / 100% 100% no-repeat;
+		opacity:.69;
+	}
+	:global(html:not(.dark)) .town::before { opacity:.86; }
+	/* 窗与门廊的光晕直接对准原画里的灯，不再额外挂一盏灯。 */
+	.town::after {
+		background:
+			radial-gradient(ellipse 5% 10% at var(--kitchen), #ffe888a6, #ff962657 55%, transparent),
+			radial-gradient(ellipse 2.6% 5% at var(--porch), #fff6bee6, #ffab3266 36%, transparent),
+			radial-gradient(ellipse 4% 7% at var(--cabin), #ffe479c9, #ffab324a 50%, transparent);
+		opacity:.76;
+	}
+	@media (max-aspect-ratio:6/5) {
+		.town {
+			width:max(100% + 24px,84vh + 18px);
+			height:auto;
+			aspect-ratio:3 / 4;
+			top:56vh;
+			translate:-50% -50%;
+			--scene:var(--cottage);
+			--kitchen:16.5% 46%;
+			--porch:31.9% 44%;
+			--cabin:88% 45%;
+		}
+	}
+	.view {
+		position:absolute;
+		inset:8% auto 0 0;
+		width:max(14px, (100% - var(--inn-feed-width)) / 2 + 12px);
+		--breeze:clamp(3px, 1vw, 20px);
+	}
+	.east { left:auto; right:0; }
+	.view i, .view svg {
+		position:absolute;
+		translate:-50% -50%;
+	}
+	.view i {
+		background:#fffddc;
+		color:#ffe792;
+		width:4px;
+		height:4px;
+		box-shadow:0 0 3px 1px #ffce3d, 0 0 13px 5px #ff8f22;
+	}
+	.view i:nth-child(3n + 1) {
+		box-shadow:0 4px,0 -4px,4px 0,-4px 0,0 0 5px 2px #ffbb26,0 0 16px 7px #ff9325cc;
+	}
+	.view i:nth-child(even) { width:3px; height:3px; }
+	.view svg {
+		width:21px;
+		color:#ff9f2d;
+		filter:drop-shadow(0 1px 1px #72201b8a);
+	}
+	.view svg:nth-of-type(even) { width:16px; color:#ffdb5b; }
+	.east svg { scale:-1 1; }
+	@media (max-width:1550px) {
+		.view { --breeze:6px; }
+		.view svg { width:15px; }
+	}
+	@media (max-width:1279px) {
+		.view { --breeze:2px; }
+		.view :is(svg,i) { left:50% !important; }
+		.view svg { width:12px; }
+		.view i:nth-child(even), .view svg:nth-of-type(3) { display:none; }
+		.view i { width:3px; height:3px; }
+	}
+	@media (prefers-reduced-motion:no-preference) {
+		.town::after { animation:cottage-light 3.2s ease-in-out infinite alternate; }
+		.view svg { animation-name:cottage-leaf; animation-iteration-count:infinite; }
+		.view i { animation-name:cottage-star; animation-iteration-count:infinite; }
+	}
+	@media (prefers-reduced-motion:reduce) {
+		.view svg { display:none; }
+		.view i { opacity:.75; }
+	}
+	@keyframes cottage-light {
+		0% { opacity:.32; }
+		58% { opacity:.82; }
+		70% { opacity:.7; }
+		100% { opacity:1; }
+	}
+	@keyframes cottage-star {
+		0%,100% { opacity:.24; scale:.7; }
+		40%,60% { opacity:1; scale:1.1; }
+	}
+	@keyframes cottage-leaf {
+		0% { opacity:0; transform:translate(0,-6vh) rotate(-20deg); }
+		16% { opacity:1; }
+		30% { transform:translate(var(--breeze),0) rotate(28deg); }
+		60% { transform:translate(calc(-1 * var(--breeze)),6vh) rotate(-26deg); }
+		80% { opacity:.95; }
+		100% { opacity:0; transform:translate(var(--breeze),14vh) rotate(34deg); }
+	}
+</style>

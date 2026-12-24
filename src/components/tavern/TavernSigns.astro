@@ -1,0 +1,238 @@
+---
+import { getCollection } from "astro:content";
+import { getCategoryList, getSortedPostsList, getTagList } from "@/utils/content-utils";
+import { url } from "@/utils/url-utils";
+import PixelIcon from "./PixelIcon.astro";
+
+const entries = [
+	["文章", (await getSortedPostsList()).filter(p => !p.data.draft && !p.data.hidden).length, "/archive/"],
+	["动态", (await getCollection("dynamic")).length, "/dynamic/"],
+	["分类", (await getCategoryList()).length, "/categories/"],
+	["标签", (await getTagList()).length, "/tags/"],
+] as const;
+---
+
+<tavern-signs data-pagefind-ignore>
+	<button class="board forecast" type="button" aria-haspopup="dialog" aria-controls="inn-forecast">
+		<i class="fixture" aria-hidden="true"></i>
+		<svg class="sky" width="68" height="58" viewBox="0 0 34 29" shape-rendering="crispEdges" aria-hidden="true">
+			<g class="sun" fill="#ffba4c">
+				<path d="M14 0h2v4h-2zM14 24h2v4h-2zM1 13h4v2H1zM25 13h4v2h-4zM4 4h3v2H4zM6 6h2v2H6zM22 6h2v2h-2zM24 4h2v2h-2zM4 22h3v2H4zM6 20h2v2H6zM22 20h2v2h-2zM24 22h2v2h-2z"/>
+				<path d="M11 6h8v2h2v2h2v8h-2v2h-2v2h-8v-2H9v-2H7v-8h2V8h2Z" fill="#ef8138"/>
+				<path d="M11 6h8v2h2v2h1v6h-2v2h-2v1h-8v-1H9v-2H7v-6h2V8h2Z" fill="#ffc743"/>
+				<path d="M11 7h6v2h-5v2h-2v3H8v-4h2V9h1Z" fill="#fff9af"/>
+			</g>
+			<g class="moon">
+				<path d="M10 2h5v2h-2v2h-1v7h2v2h2v1h6v-2h3v3h-2v3h-3v2H9v-2H6v-3H4V8h2V5h2V3h2Z" fill="#fba83b"/>
+				<path d="M10 2h5v1h-3v3h-2v7h2v3h3v2h6v1h-3v1H9v-2H7v-3H5V8h2V5h2V3h1Z" fill="#ffe793"/>
+				<path d="M21 1h1v2h2v1h-2v2h-1V4h-2V3h2ZM28 7h2v2h-2ZM3 3h1v1H3Z" fill="#fff6ce"/>
+			</g>
+			<g class="cloud">
+				<path d="M7 22v-6h2v-2h4v-3h2V9h2V8h7v2h3v4h3v2h2v2h1v4h-2v2H9v-2Z" fill="#362134"/>
+				<path d="M8 21v-4h2v-2h4v-3h2v-2h2V9h5v2h3v4h3v2h2v2h1v2h-2v2H10v-2Z" fill="#9994bd"/>
+				<path d="M8 20v-3h2v-2h4v-3h2v-2h2V9h5v2h2v5h3v1h2v2h-3v1h-5v-1h-5v1h-2v1h-5v-1Z" fill="#ffdfc3"/>
+				<path fill="#fff6da" d="M10 15h4v-3h2v-2h2V9h5v2h-4v1h-2v3h-2v2h-5Z"/>
+			</g>
+			<path class="drops" fill="#9ad8fa" d="M11 22h2v3h-2v2H9v-3h2ZM20 23h2v3h-2v2h-2v-3h2ZM28 22h2v3h-2v2h-2v-3h2Z"/>
+			<path class="snow" fill="#fff" d="M9 22h2v2h2v1h-2v2H9v-2H7v-1h2ZM19 25h2v2h-2ZM25 22h2v2h2v1h-2v2h-2v-2h-2v-1h2Z"/>
+			<path class="bolt" fill="#ffe273" d="M18 16h6l-4 5h4l-9 8 2-6h-3Z"/>
+		</svg>
+		<span class="weather-text">
+			<span class="sr-only" data-weather-label></span>
+			<span class="heading"><span data-city>天气预报</span><strong data-temp></strong></span>
+			<span class="reading" data-now>查看三日预报</span>
+		</span>
+		<span class="next" aria-hidden="true">›</span>
+	</button>
+
+	<button class="board visits" type="button" aria-haspopup="dialog" aria-controls="inn-views">
+		<i class="fixture" aria-hidden="true"></i>
+		<span>今日浏览<strong data-today>—</strong></span>
+		<span>累计浏览<strong data-total>—</strong></span>
+	</button>
+
+	<dialog id="inn-forecast" aria-labelledby="inn-forecast-title">
+		<header>
+			<h2 id="inn-forecast-title"><PixelIcon name="lantern" size={26} />天气预报</h2>
+			<form method="dialog"><button aria-label="关闭天气预报">×</button></form>
+		</header>
+		<p class="summary" data-summary aria-live="polite"></p>
+		<ul data-days></ul>
+		<p data-status role="status"></p>
+		<form class="lookup">
+			<input type="search" placeholder="输入城市名" aria-label="城市名" required maxlength="32" autocomplete="off" />
+			<button type="submit">切换</button>
+		</form>
+		<footer>
+			<button type="button" data-auto>按 IP 估算城市</button>
+			<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo ↗</a>
+		</footer>
+	</dialog>
+	<dialog id="inn-views" aria-labelledby="inn-views-title">
+		<header>
+			<h2 id="inn-views-title"><PixelIcon name="scroll" size={26}/>站点统计</h2>
+			<form method="dialog"><button aria-label="关闭站点统计">×</button></form>
+		</header>
+		<p class="summary" data-views-summary>正在读取浏览量…</p>
+		<nav aria-label="站点内容">
+			{entries.map(([name, count, path]) => <a href={url(path)}>{name}<b>{count} →</b></a>)}
+		</nav>
+		<p class="caption">每次打开页面计一次，今日浏览按北京时间统计。</p>
+	</dialog>
+</tavern-signs>
+
+<script>
+	import "./tavern-signs";
+</script>
+<style>
+	tavern-signs {
+		display:none;
+		grid-area:boards;
+		width:100%;
+		max-width:350px;
+		min-width:0;
+		margin-inline:auto;
+		font:16px/1.35 var(--tavern-pixel);
+		color:#ffe6b3;
+	}
+	:global(#main-grid:has(#tavern-posts)) tavern-signs { display:grid; gap:20px; align-self:start; }
+	.board {
+		--chain:49px;
+		position:relative;
+		display:flex;
+		align-items:center;
+		justify-content:center;
+		width:100%;
+		text-align:left;
+		background:
+			linear-gradient(105deg,#f8873220,transparent 55%),
+			repeating-linear-gradient(178deg,transparent 0 5px,#d9904410 6px 7px,transparent 7px 11px,#1d091228 11px 13px),
+			linear-gradient(#613125,#462127 70%,#522628);
+		border:3px solid #2c111a;
+		border-radius:7px;
+		box-shadow: inset 0 2px #ffc071, inset 0 -4px #53201a,inset 0 0 0 5px #ac5329,
+			inset 0 0 0 7px #371421,inset 0 0 0 8px #995035,0 4px #14091180;
+		text-shadow:1px 2px #331024;
+		cursor:pointer;
+		transform-origin:center -20px;
+		transition:filter .22s;
+	}
+	.board:hover { filter:brightness(1.14); }
+	.board:focus-visible { outline:3px dashed var(--primary); outline-offset:3px; }
+	.fixture::before,.fixture::after {
+		position:absolute;
+		content:"";
+		top:calc(10px - var(--chain));
+		left:12%;
+		width:8px;
+		height:var(--chain);
+		border-inline:2px solid #28121a;
+		background:repeating-linear-gradient(#47212a 0 2px,#f7b962 2px 4px,#ac5d33 4px 8px);
+		box-shadow:2px 0 #270d1744;
+	}
+	.fixture::after { left:auto; right:12%; }
+	.board::before,.board::after {
+		content:"";
+		position:absolute;
+		z-index:1;
+		top:9px;
+		left:12%;
+		width:8px;
+		height:8px;
+		background:#e49644;
+		border:2px solid #481e1a;
+		box-shadow:inset 2px 2px #ffdd8e,0 1px #2a1117;
+	}
+	.board::after { left:auto; right:12%; }
+	.forecast { gap:12px; min-height:100px; padding:20px 20px 17px; }
+	.weather-text { min-width:0; flex:1; }
+	.heading { display:flex; align-items:center; gap:10px; font-size:21px; }
+	[data-city] { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+	strong { color:#ffd17b; font:24px/1.1 var(--tavern-pixel); white-space:nowrap; }
+	.reading { display:block; margin-top:5px; font:14px/1.35 system-ui,sans-serif; }
+	.next { font:25px serif; color:#ffc570; }
+	.visits { --chain:39px; padding:18px 9px 14px; text-align:center; }
+	.visits span { flex:1; font-size:15px; }
+	.visits span+span { border-left:2px solid #a0653f; box-shadow:-2px 0 #381723; }
+	.visits strong { display:block; margin-top:4px; font-size:21px; }
+	.sky { flex:none; filter:drop-shadow(2px 3px #2c101d); }
+	.moon,.drops,.snow,.bolt,[data-night] .sun,[data-sky="clear"] .cloud { display:none; }
+	[data-night] .moon,[data-sky="rain"] .drops,[data-sky="snow"] .snow,[data-sky="storm"] .bolt { display:block; }
+	:is([data-sky="rain"],[data-sky="snow"],[data-sky="storm"]) .cloud { transform:translate(-3px,-3px); }
+	@media (prefers-reduced-motion:no-preference) {
+		.board:hover { animation:nudge .52s ease-out; }
+		.cloud { animation:wisp 5s steps(5) alternate infinite; }
+		.drops,.snow { animation:fall 1.2s steps(4) infinite; }
+	}
+	@keyframes nudge { 28% { rotate:-1deg; } 68% { rotate:.55deg; } }
+	@keyframes wisp { from { translate:-3px; } to { translate:1px; } }
+	@keyframes fall { from { translate:0 -3px; } to { opacity:0; } }
+	:global(html:has(tavern-signs dialog[open])) { overflow:hidden; }
+	dialog {
+		margin:auto;
+		padding:18px 22px 14px;
+		width:min(92vw,410px);
+		max-height:90dvh;
+		background:var(--card-bg);
+		color:var(--text-body);
+		font:15px/1.6 system-ui,sans-serif;
+		border:2px solid #bb7437;
+		box-shadow:0 0 0 4px #38151c, inset 0 0 0 3px var(--card-bg), inset 0 0 0 4px var(--tavern-border), 0 10px 30px #18091777;
+	}
+	dialog::backdrop { background:#12050ddd; backdrop-filter:blur(4px); }
+	dialog header,h2,footer,.lookup,nav a { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+	h2,.summary { font:21px/1.5 var(--tavern-pixel); color:var(--tavern-ink); overflow-wrap:anywhere; }
+	.summary:not(:empty) { margin:12px 0; }
+	dialog :is(a,button) { color:var(--primary); cursor:pointer; }
+	dialog :is(a,button):hover { color:var(--primary-hover); text-decoration:underline; }
+	dialog :is(a,button,input):focus-visible { outline:2px dashed var(--primary); outline-offset:1px; }
+	header button { font:28px/1 system-ui; width:40px; height:40px; }
+	nav { display:grid; grid-template-columns:1fr 1fr; gap:0 17px; }
+	nav a, ul :global(li) { padding:11px 0; border-top:1px dashed var(--tavern-rule); }
+	ul :global(li) { display:grid; grid-template-columns:1fr 1fr auto; align-items:center; }
+	.caption,footer { font-size:13px; color:var(--text-muted); margin-top:12px; }
+	footer > * { padding:9px 0; }
+	.lookup { margin-top:14px; }
+	.lookup input { min-width:0; flex:1; height:42px; border:1px solid var(--tavern-border); padding:0 9px; background:var(--page-bg); }
+	.lookup button { height:42px; background:var(--btn-regular-bg); padding:0 14px; }
+	@media (min-width:1100px) {
+		/* 两块木牌从横梁两端分别垂到档案栏和公告栏上方。 */
+		:global(#main-grid:has(#tavern-posts)) tavern-signs { display:contents; }
+		.forecast { grid-area:weather; min-height:0; gap:10px; padding:13px 18px 10px; }
+		.visits { grid-area:visits; --chain:49px; padding:15px 10px 10px; }
+		.sky { width:54px; height:auto; }
+		.reading { font-size:13px; margin-top:3px; }
+		@media (max-width:1279px) {
+			.forecast { gap:7px; padding-inline:14px; }
+			.sky { width:46px; }
+			.heading { font-size:19px; }
+		}
+	}
+	@media (width < 900px) {
+		:global(#main-grid:has(#tavern-posts)) tavern-signs {
+			max-width:560px;
+			grid-template-columns:1.18fr 1fr;
+			align-items:stretch;
+			gap:9px;
+		}
+		.board,.visits { --chain:39px; padding:16px 12px 14px; min-height:77px; }
+		@media (min-width:761px) { .board,.visits { --chain:49px; } }
+		.forecast { gap:5px; }
+		.sky { width:clamp(30px,10vw,56px); height:auto; }
+		.next { display:none; }
+		.heading { font-size:17px; gap:5px; }
+		.reading { font-size:12px; margin-top:3px; }
+		.visits span { font-size:13px; }
+		strong,.visits strong { font-size:17px; }
+		@media (max-width:420px) {
+			.sky { width:29px; }
+			.visits { padding-inline:7px; }
+			.visits span { font-size:12px; }
+		}
+		@media (max-width:360px) {
+			.sky { display:none; }
+			.visits strong { font-size:14px; }
+			.visits span { font-size:11px; }
+		}
+	}
+</style>

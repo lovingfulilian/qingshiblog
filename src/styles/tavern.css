@@ -124,12 +124,23 @@ body.is-home #navbar .dropdown-container > a[href="/"]::after {
 #navbar .tavern-brand:hover .navbar-logo { transform: translateY(-2px); }
 
 /* 首页的文章与边栏用原有 Swup 容器重排，内页仍保留目录与双侧栏。 */
+body:has(#tavern-posts) {
+	--inn-feed-width:min(94vw,1440px);
+	--inn-side:clamp(238px,19.5vw,282px);
+}
 #main-grid:has(#tavern-posts) {
-	width: min(100%, 1320px);
+	width:min(100%,var(--inn-feed-width));
 	padding-top: 34px;
-	column-gap: 30px;
+	column-gap:clamp(16px,1.65vw,28px);
+}
+@media (max-width:1279px) {
+	body:has(#tavern-posts) { --inn-feed-width:100vw; }
 }
 #main-grid:has(#tavern-posts) #category-bar-wrapper { display:none; }
+/* 只淡入列表，避免翻页时用过渡中的偏移量计算锚点。 */
+#swup-container:has(#tavern-posts), #content-wrapper:has(> #tavern-posts) {
+	transform:none !important;
+}
 #tavern-posts, .keeper-label {
 	display: flex;
 	align-items: center;
@@ -142,6 +153,8 @@ body.is-home #navbar .dropdown-container > a[href="/"]::after {
 	margin-bottom: 16px;
 	scroll-margin-top: 96px;
 	outline:none;
+	color:#fff1ce;
+	text-shadow:0 2px #441724, 1px 0 #441724, -1px 0 #441724, 0 -1px #441724, 0 2px 6px #321119;
 }
 #tavern-posts h2 { font:inherit; }
 #tavern-posts span, .keeper-label span {
@@ -162,13 +175,21 @@ body.is-home #navbar .dropdown-container > a[href="/"]::after {
 	transform: rotate(45deg);
 }
 #tavern-posts span::after, .keeper-label span::after { right:0; }
+#tavern-posts > span {
+	background:#ffe5a8;
+	box-shadow:0 1px 2px 1px #521f1f99;
+}
+#tavern-posts > span::before, #tavern-posts > span::after {
+	background:#ffcb74;
+	box-shadow:0 0 0 1px #6d3021;
+}
 #tavern-posts > a {
 	font-size:17px;
-	color:var(--text-muted);
 	padding:8px 0 8px 4px;
 }
-#tavern-posts > a:hover { color:var(--primary); }
-#tavern-posts > a b { font-weight:400; color:var(--accent-gold); }
+#tavern-posts > a, #tavern-posts .shelf { color:#ffedc7; text-shadow:inherit; }
+#tavern-posts > a:hover, #tavern-posts .shelf:hover { color:#ffcd71; }
+#tavern-posts > a b { font-weight:400; color:#ffcd71; }
 #main-grid .post-card-title { color:var(--text-title); text-wrap:pretty; }
 #main-grid .post-card-title:hover { color:var(--primary); }
 #main-grid .post-card-wrapper .description { color:var(--text-body); font-size:15px; line-height:1.75; }
@@ -210,23 +231,75 @@ body.is-home #navbar .dropdown-container > a[href="/"]::after {
 #main-grid [data-profile-card] .text-neutral-400 { color:var(--text-body); font-size:14px; line-height:1.75; margin-bottom: 15px; }
 #main-grid [data-profile-card] .btn-regular { border-radius:4px; }
 #main-grid [data-profile-contact-dialog] { background:var(--card-bg); color:var(--text-title); }
-@media (min-width: 900px) {
-	#main-grid:has(#tavern-posts) {
-		grid-template-columns:minmax(0,1fr) clamp(265px,23vw,312px) !important;
-		grid-template-rows:auto 1fr auto !important;
-	}
-	#main-grid:has(#tavern-posts) > :has(> #swup-container) { grid-column:1 !important;grid-row:1/3; min-width:0; }
-	#main-grid:has(#tavern-posts) #left-sidebar { grid-column:2 !important; grid-row:1; }
-	#main-grid:has(#tavern-posts) #right-sidebar { grid-column:2 !important; grid-row:2; display:flex !important; }
-	#main-grid:has(#tavern-posts) .footer { grid-column:1/-1 !important; grid-row:3; }
+/* 首页重用原本的两组侧栏。窄屏移到文章后面，避免重复渲染底栏里的同一批组件。 */
+#main-grid:has(#tavern-posts) {
+	--board-height:86px;
+	--shelf-gap:22px;
+	display:grid !important;
+	grid-template:
+		"weather feed visits" var(--board-height)
+		"keeper  feed notices" 1fr
+		".       foot ." auto
+		/ var(--inn-side) minmax(0,1fr) var(--inn-side);
+	row-gap:var(--shelf-gap);
 }
-@media (max-width: 899px) {
-	#main-grid:has(#tavern-posts) { grid-template-columns:minmax(0,1fr) !important; }
-	#main-grid:has(#tavern-posts) > :has(> #swup-container),
-	#main-grid:has(#tavern-posts) .footer { grid-column:1 !important; }
-	#main-grid:has(#tavern-posts) #left-sidebar,
-	#main-grid:has(#tavern-posts) #right-sidebar { display:none !important; }
-	#main-grid:has(#tavern-posts) #mobile-bottom-sidebar { display:block; }
+#main-grid:has(#tavern-posts) > :has(> #swup-container) { grid-area:feed; min-width:0; }
+#main-grid:has(#tavern-posts) :is(#left-sidebar,#right-sidebar) {
+	display:flex;
+	min-width:0;
+	max-width:none;
+	margin:0;
+}
+#main-grid:has(#tavern-posts) #left-sidebar { grid-area:keeper; }
+#main-grid:has(#tavern-posts) #right-sidebar { grid-area:notices; }
+#main-grid:has(#tavern-posts) #mobile-bottom-sidebar { display:none; }
+#main-grid:has(#tavern-posts) .footer {
+	grid-area:foot;
+	background:color-mix(in srgb,var(--card-bg) 94%,transparent);
+	border:1px solid var(--tavern-border);
+	border-radius:9px;
+	margin-bottom:40px;
+	padding:12px 0;
+}
+#main-grid:has(#tavern-posts) .footer > div:first-child { display:none; }
+#main-grid:has(#tavern-posts) .footer > div:nth-child(2) { margin:0; }
+#main-grid:has(#tavern-posts) .footer .text-50 { color:var(--text-body); }
+/* 侧栏比窗口更高时，让末端标签自然滚入视野。 */
+@media (max-height:820px) {
+	#main-grid:has(#tavern-posts) #left-sidebar-sticky { position:static; }
+}
+@media (min-width:1100px) {
+	#main-grid #content-wrapper #tavern-posts {
+		height:var(--board-height);
+		margin-bottom:var(--shelf-gap);
+		padding-bottom:6px;
+	}
+}
+@media (900px <= width < 1100px) {
+	#main-grid:has(#tavern-posts) {
+		grid-template:
+			"feed boards" auto
+			"feed keeper" auto
+			"feed notices" 1fr
+			"foot ." auto
+			/ minmax(0,1fr) 268px;
+	}
+}
+@media (width < 900px) {
+	#main-grid:has(#tavern-posts) {
+		grid-template:
+			"boards boards"
+			"feed feed"
+			"keeper notices"
+			"foot foot"
+			/ minmax(0,1fr) minmax(0,1fr);
+	}
+	#main-grid:has(#tavern-posts) #left-sidebar-sticky { position:static; }
+}
+@media (width < 640px) {
+	#main-grid:has(#tavern-posts) {
+		grid-template: "boards" "feed" "keeper" "notices" "foot" / minmax(0,1fr);
+	}
 }
 @media (max-width: 760px) {
 	#navbar .tavern-brand > div { gap:6px; font-size:20px !important; }
@@ -379,6 +452,14 @@ body.is-home #navbar .dropdown-container > a[href="/"]::after {
 	#wallpaper-wrapper .banner-page-title-overlay { padding-top:3.5rem; }
 	#wallpaper-wrapper .banner-post-title { text-wrap:balance; font-size:clamp(28px, 2.6vw, 42px); }
 	#wallpaper-wrapper .banner-post-description { text-wrap:pretty; }
+}
+/* 翻页后从文章开始，折叠内页横幅及其预留空间。 */
+body.enable-banner:has(#tavern-posts):not(:has(tavern-room)) {
+	--banner-height:9rem !important;
+	--banner-height-extend:0px;
+}
+body.enable-banner:has(#tavern-posts):not(:has(tavern-room)) #wallpaper-wrapper {
+	display:none !important;
 }
 @media (prefers-reduced-motion:reduce) {
 	body #main-grid .onload-animation { animation:none; transform:none; opacity:1; }

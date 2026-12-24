@@ -8,6 +8,7 @@ body:has(tavern-room) {
 body.enable-banner #wallpaper-wrapper:has(tavern-room) {
 	top: 0 !important;
 	height: var(--banner-height-home) !important;
+	overflow: clip !important;
 	transform: none !important;
 	background: #1a0b13;
 }
@@ -116,12 +117,17 @@ tavern-room :focus-visible {
 .tavern-actions > *:hover { transform: translateY(-3px); filter: brightness(1.13) drop-shadow(0 5px #180910); }
 .tavern-actions > *:active { transform: translateY(4px); }
 .room-details > * { position: absolute; }
-.innkeeper { left: 53%; top: 46%; width: 14%; height: 27%; }
+.room-details > keeper-portrait { left: 56.4%; top: 30.3%; width: 7.2%; }
+.room-details > magic-shelf { left: 41%; top: 42.1%; width: 13.1%; height: 12.3%; }
+/* 猫耳从书架右边开始，避免手机点击「作品」时触发对话。 */
+.innkeeper { left: 54.9%; top: 46%; width: 12.1%; height: 27%; }
 .cat-talk {
+	pointer-events: none;
+	opacity: 0;
 	--paper: #ffedc0;
 	position: absolute;
-	bottom: calc(100% + 21px);
-	left: 45%;
+	top: calc(100% + 14px);
+	left: 37%;
 	transform: translateX(-50%);
 	white-space: nowrap;
 	font-size: clamp(17px,1.35vw,24px);
@@ -132,11 +138,20 @@ tavern-room :focus-visible {
 	box-shadow: 0 -4px var(--paper), 0 4px var(--paper), 4px 0 var(--paper), -4px 0 var(--paper), inset 0 -3px #ffe09d;
 	filter: drop-shadow(-3px 0 #32101c) drop-shadow(3px 0 #32101c) drop-shadow(0 -3px #32101c) drop-shadow(0 4px #32101c);
 }
+.cat-talk[data-speaking] { opacity: 1; }
+tavern-room[data-hint="shelf"] .ms-rack,
+tavern-room[data-hint="keeper"] .portrait,
+tavern-room[data-hint="album"] .wall-prints,
+tavern-room[data-hint="door"] .oak-door {
+	box-shadow: 0 0 0 2px #ffdc81, 0 0 20px #ffac38;
+}
+tavern-room[data-hint] .glint { animation-play-state: paused; }
 .cat-talk::after {
 	content: "";
 	position: absolute;
 	left: 50%;
-	bottom: -18px;
+	top: -15px;
+	transform: rotate(180deg);
 	width: 19px;
 	height: 18px;
 	background: var(--paper);
@@ -235,7 +250,7 @@ tavern-room[data-quiet] .tavern-whispers { display:none; }
 	to { transform: translateX(calc(-1 * var(--spacing) * var(--count))); }
 }
 @media (prefers-reduced-motion: no-preference) {
-	.cat-talk { animation: hover-talk 3.2s steps(6) infinite; }
+	.cat-talk { animation: hover-talk 3.2s steps(6) infinite; transition: opacity .18s; }
 	.glint { animation: tavern-twinkle 2.4s steps(5) infinite; }
 	.embers i { animation: inn-rise 3.3s steps(14) infinite; }
 	.firelight,.sconce { animation: inn-flicker 1.4s steps(5) infinite alternate; }
@@ -245,11 +260,14 @@ tavern-room[data-quiet] .tavern-whispers { display:none; }
 	.life svg:nth-child(3) { animation-delay: .3s; }
 }
 @keyframes inn-beat { 0%,12%,100% { transform:translateY(0) } 6% { transform:translateY(-4px) } }
-@keyframes hover-talk { 0%,100% { margin-bottom:0 } 50% { margin-bottom:5px } }
+@keyframes hover-talk { 0%,100% { margin-top:0 } 50% { margin-top:4px } }
 @keyframes tavern-twinkle { 0%,100% { opacity:.4; transform:scale(.45) } 50% { opacity:1; transform:scale(1.1) } }
 @keyframes inn-rise { from { transform:translate(0,0); opacity:0 } 20% { opacity:1 } to { transform:translate(var(--drift),-130px); opacity:0 } }
 @keyframes inn-flicker { 0%,70% { opacity:.45 } 35%,100% { opacity:1 } }
-tavern-room[data-away] *, body:has(#tavern-album[open]) tavern-room * { animation-play-state:paused; }
+tavern-room[data-away] *, body:has(#tavern-album[open]) tavern-room *,
+tavern-room:has(dialog[open]) :is(.tavern-whispers span, .glint, .blinks i, .embers i, .steam i, .firelight, .sconce) {
+	animation-play-state: paused;
+}
 /* 超宽屏限制放大倍数，防止柜台和猫爪被裁掉。热区与插画一起平移。 */
 @media (min-width: 2561px) {
 	body:has(tavern-room) #banner-images-container, tavern-room .room-details {
@@ -307,6 +325,8 @@ tavern-room[data-away] *, body:has(#tavern-album[open]) tavern-room * { animatio
 	.tavern-actions svg { width:23px; }
 	.whisper-switch { top:calc(4.5rem + 10px); bottom:auto; right:10px; font-size:14px; padding:5px 7px; }
 	.whisper-switch svg { display:none; }
+	.cat-talk { top: calc(100% + 6px); font-size: 15px; padding: .32em .6em; }
+	.cat-talk::after { height: 12px; top: -10px; }
 }
 
 /* 让眼睑、蒸汽与门环随原画等比缩放。 */

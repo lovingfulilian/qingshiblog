@@ -35,16 +35,17 @@ const len = page.data.length;
     <a href={url("/archive/")}>全部归档 <b aria-hidden="true">→</b></a>
   </header>
   <PostPage page={page} />
-  {page.currentPage === 1 && <TavernAlbum />}
   {
-    page.total > page.size && (
+    page.lastPage > 1 && (
       <Pagination
         class="mx-auto onload-animation"
         page={page}
+        firstPageHash="#tavern-posts"
         style={`animation-delay: calc(var(--content-delay) + ${len * 50}ms)`}
       />
     )
   }
+  {page.currentPage === 1 && <TavernAlbum />}
 </MainGridLayout>
 
 <script>

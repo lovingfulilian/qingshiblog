@@ -1,0 +1,152 @@
+---
+import AlbumPet from "./AlbumPet.astro";
+import EmberFox from "./EmberFox.astro";
+
+// 跑在织带上的位置以画面宽度为基准，不随照片数量改变。
+const lines = [
+	{ name: "dawn", pets: [["bird", 17, 1], ["chick", 23, 1]] },
+	{ name: "dusk", pets: [["bunny", 81, -1]] },
+	{ name: "moss", pets: [["pup", 68, -1]] },
+	{ name: "honey", pets: [["kitten", 32, 1]] },
+	{ name: "berry", pets: [["fox", 14, 1], ["bunny", 84, -1]] },
+] as const;
+---
+
+{lines.map(({ name, pets }) => (
+	<div class:list={["line", name]} aria-hidden="true">
+		<div class="weave"></div>
+		{pets.map(([kind, x, face]) => (
+			<div class:list={["pet", kind]} style={`--at:${x}%;--face:${face}`}>
+				{kind === "fox" ? <EmberFox /> : <AlbumPet kind={kind} />}
+			</div>
+		))}
+	</div>
+))}
+
+<style>
+	/* 织带沿自身斜轴走，纹样每 96px 循环一次；动物的脚和带面共用同一坐标。 */
+	.line {
+		--stride:clamp(16px, 3vw, 72px);
+		--size:clamp(28px, min(4vw, 4.5dvh), 63px);
+		--step:calc(var(--travel) * var(--speed));
+		--wave:sin(calc(var(--step) * 1deg));
+		position:absolute;
+		inset-inline:0;
+		z-index:-2;
+		height:clamp(12px, 1.2vw, 22px);
+		rotate:var(--slope);
+		translate:0 calc(var(--wave) * 7px);
+		pointer-events:none;
+	}
+	.weave {
+		position:absolute;
+		inset:0 -160px;
+		transform:translateX(calc(mod(var(--step), 96) * 1px));
+		background:
+			repeating-linear-gradient(115deg, transparent 0 7px, var(--thread) 7px 12px, transparent 12px 14.5px) center / 96px 100% repeat-x,
+			var(--cloth);
+		border-block:2px solid var(--rim);
+		box-shadow:0 2px #190913,0 5px 10px #1604128f, inset 0 2px #240f18, inset 0 -2px #240f18;
+	}
+	.dawn, .dusk {
+		--cloth:#57252c;
+		--thread:#823d35;
+		--rim:#d8894a;
+		--size:clamp(24px, min(3.1vw, 4.6dvh), 58px);
+		--stride:3.6vw;
+	}
+	.dawn {
+		--speed:32;
+		--slope:4deg;
+		top:22%;
+		opacity:.83;
+	}
+	.dusk {
+		--speed:-46;
+		--slope:-5deg;
+		top:23%;
+		opacity:.84;
+	}
+	.moss {
+		--speed:-55;
+		--slope:-3.5deg;
+		--cloth:#163633;
+		--thread:#397264;
+		--rim:#b7a366;
+		top:88%;
+		opacity:.93;
+	}
+	.honey {
+		--speed:69;
+		--slope:3.5deg;
+		--cloth:#6c3120;
+		--thread:#ac6131;
+		--rim:#efa755;
+		top:88%;
+	}
+	.berry {
+		--speed:-83;
+		--slope:-1.7deg;
+		--cloth:#421424;
+		--thread:#922e40;
+		--rim:#f0a152;
+		--size:clamp(48px, min(5.6vw, 7.8dvh), 96px);
+		--stride:6vw;
+		bottom:calc(var(--edge) + 10px);
+		height:24px;
+		z-index:1;
+	}
+	/* 中景的金线和小菱形，和旅店相框的铜包角呼应。 */
+	.moss .weave, .dawn .weave {
+		background:
+			linear-gradient(90deg, var(--rim) 50%,transparent 50%) center / 12px 2px repeat-x,
+			linear-gradient(transparent 32%, var(--thread) 32% 68%, transparent 68%),
+			var(--cloth);
+	}
+	.honey .weave::after, .berry .weave::after {
+		content:"";
+		position:absolute;
+		inset:0;
+		background:radial-gradient(closest-side, #ffde8b 0 35%, #642525 38% 65%, transparent 72%) center / 48px 13px repeat-x;
+	}
+	.pet {
+		--hop:abs(sin(calc(var(--travel) * 360deg)));
+		position:absolute;
+		left:var(--at);
+		bottom:calc(100% - 1px);
+		width:var(--size);
+		transform:translate(calc(-50% + var(--stride) * var(--wave)), calc(-9px * var(--hop))) scaleX(var(--face));
+		filter:drop-shadow(0 3px 0 #260f2199);
+	}
+	.pet :global(svg) { display:block; width:100%; height:auto; }
+	.chick { width:calc(var(--size) * .76); }
+	.fox { width:calc(var(--size) * 1.42); }
+	.berry .bunny { width:calc(var(--size) * .9); }
+	@media (max-aspect-ratio: 4/5) {
+		.dawn { top:20%; --slope:10deg; }
+		.dusk { top:24%; --slope:-11deg; }
+		.chick { left:27%; }
+		.honey { top:83%; --slope:9deg; }
+		.moss { top:84%; --slope:-9deg; }
+		.berry { --stride:3vw; --size:clamp(32px, 9vw, 48px); }
+		.fox { left:12%; }
+		.berry .bunny { left:88%; }
+	}
+	@media (max-width:480px) {
+		.chick { left:29%; }
+		.line { height:13px; }
+		.berry { bottom:calc(var(--edge) + 15px); height:17px; }
+	}
+	@media (min-aspect-ratio: 21/10), (max-height:610px) {
+		.dawn { --slope:4deg; }
+		.dusk { --slope:-4deg; }
+		.berry { --slope:-1deg; --size:36px; }
+		.honey { --slope:3deg; }
+		.moss { --slope:-3deg; }
+	}
+	@media (max-height:540px) {
+		.dawn, .dusk { display:none; }
+		.honey .pet, .moss .pet { display:none; }
+		.berry { height:14px; bottom:calc(var(--edge) + 15px); }
+	}
+</style>

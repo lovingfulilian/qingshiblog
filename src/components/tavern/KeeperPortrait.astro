@@ -1,0 +1,285 @@
+---
+import { Icon } from "astro-icon/components";
+import ImageWrapper from "@/components/common/ImageWrapper.astro";
+import { profileConfig } from "@/config/profileConfig";
+import { keeperProfile, works } from "@/config/tavernConfig";
+import { url } from "@/utils/url-utils";
+import PixelIcon from "./PixelIcon.astro";
+
+const github = profileConfig.links.find((item) => item.name === "GitHub");
+const avatar = {
+	src: profileConfig.avatar || "",
+	reducedMotionSrc: profileConfig.avatarStill,
+	alt: "",
+	fadeIn: false,
+	showOverlay: false,
+	class: "w-full h-full",
+};
+---
+
+<keeper-portrait>
+	<button class="portrait" type="button" aria-label="查看店长档案" title="店长档案"
+		aria-haspopup="dialog" aria-controls="keeper-details">
+		<ImageWrapper {...avatar} loading="eager" />
+		<svg class="frame" viewBox="0 0 48 48" shape-rendering="crispEdges" aria-hidden="true">
+			<!-- 吊绳与钉帽伸出画框，转轴落在钉子上。 -->
+			<path d="M7 1 24-8 41 1" fill="none" stroke="#240e19" stroke-width="3"/>
+			<path d="M7 0 24-9 41 0" fill="none" stroke="#cb8547"/>
+			<path d="M22-11h4v1h1v4h-6v-4h1z" fill="#30111c"/>
+			<path d="M22-10h4v3h-4z" fill="#b55e2b"/>
+			<path d="M22-10h3v1h-2v1h-1z" fill="#ffdb86"/>
+			<path fill="#2a1019" fill-rule="evenodd" d="M0 0h48v48H0zM4 4v40h40V4z"/>
+			<path fill="#743023" fill-rule="evenodd" d="M1 1h46v46H1zM4 4v40h40V4z"/>
+			<path fill="#bb6034" d="M1 1h46v1H2v44H1zM3 45h42v1H3z"/>
+			<path fill="#f89c52" d="M5 1h12v1H5zM19 1h2v1h-2zM1 8h1v9H1z"/>
+			<path fill="#3e1720" d="M3 3h42v1H4v41H3z"/>
+			<path fill="#dc8742" d="M44 4h1v41H4v-1h40z"/>
+			{[0, 90, 180, 270].map((angle) => (
+				<g transform={`rotate(${angle} 24 24)`}>
+					<path d="M0 0h9v3H5v2H3v4H0z" fill="#54201e"/>
+					<path d="M0 0h8v2H4v2H2v4H0z" fill="#d58a36"/>
+					<path d="M0 0h7v1H1v6H0zM2 2h1v1H2z" fill="#ffe094"/>
+				</g>
+			))}
+		</svg>
+		<i class="glint" aria-hidden="true"></i>
+	</button>
+	<dialog id="keeper-details" aria-labelledby="keeper-title" data-pagefind-ignore>
+		<section>
+			<header>
+				<h2 id="keeper-title"><PixelIcon name="lantern" size={26} />店长档案</h2>
+				<form method="dialog">
+					<button type="submit" aria-label="关闭档案">
+						<svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true">
+							<path fill="currentColor" d="M0 0h2v2H0zM7 0h2v2H7zM2 2h2v2H2zM5 2h2v2H5zM4 4h1v1H4zM2 5h2v2H2zM5 5h2v2H5zM0 7h2v2H0zM7 7h2v2H7z"/>
+						</svg>
+					</button>
+				</form>
+			</header>
+			<div class="identity">
+				<div class="photo"><ImageWrapper {...avatar} /></div>
+				<div>
+					<strong>{profileConfig.name}</strong>
+					<p>{keeperProfile.role}</p>
+				</div>
+			</div>
+			<div class="works" aria-label="个人作品" role="group">
+				{works.map((work) => (
+					<a href={work.href} target="_blank" rel="noopener">
+						<PixelIcon name={work.icon} size={23} />
+						<b>{work.title}</b><span>{work.stamp}</span><i aria-hidden="true">↗</i>
+					</a>
+				))}
+			</div>
+			<dl aria-label="技术栈">
+				{keeperProfile.skills.map(({ group, items }) => (
+					<div>
+						<dt>{group}</dt>
+						<dd>
+							{items.map((item) => (
+								<span>
+									<img src={item.icon} width="30" height="30" alt="" loading="lazy" />
+									{item.name}
+								</span>
+							))}
+						</dd>
+					</div>
+				))}
+			</dl>
+			<footer>
+				<a href={url("/about/")}><PixelIcon name="scroll" size={22} />关于我</a>
+				{github && "url" in github && (
+					<a href={github.url} target="_blank" rel="noopener noreferrer">
+						<Icon name={github.icon} size={19} />GitHub
+					</a>
+				)}
+			</footer>
+		</section>
+	</dialog>
+</keeper-portrait>
+
+<script>
+	class KeeperPortrait extends HTMLElement {
+		private events?: AbortController;
+
+		connectedCallback() {
+			this.events?.abort();
+			this.events = new AbortController();
+			const { signal } = this.events;
+			const portrait = this.querySelector<HTMLButtonElement>(".portrait")!;
+			const dialog = this.querySelector("dialog")!;
+
+			portrait.addEventListener("click", () => {
+				dialog.showModal();
+				dialog.scrollTop = 0;
+				if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+				// 从相框方向展开，窄屏或切换位置后仍和墙上的头像相连。
+				const origin = portrait.getBoundingClientRect();
+				const rect = dialog.getBoundingClientRect();
+				const x = origin.left + origin.width / 2 - rect.left - rect.width / 2;
+				const y = origin.top + origin.height / 2 - rect.top - rect.height / 2;
+				dialog.animate([
+					{ transform: `translate(${x}px, ${y}px) scale(.22)`, opacity: 0 },
+					{ transform: "none", opacity: 1 },
+				], { duration: 310, easing: "cubic-bezier(.2,.76,.2,1)" });
+			}, { signal });
+
+			dialog.addEventListener("click", (event) => {
+				if (event.target === dialog || (event.target as Element).closest("a")) dialog.close();
+			}, { signal });
+		}
+
+		disconnectedCallback() {
+			this.events?.abort();
+			this.querySelector("dialog")?.close();
+		}
+	}
+	if (!customElements.get("keeper-portrait")) customElements.define("keeper-portrait", KeeperPortrait);
+</script>
+
+<style>
+	keeper-portrait { display: block; aspect-ratio: 1; }
+	.portrait {
+		position: relative;
+		display: block;
+		width: 100%;
+		aspect-ratio: 1;
+		padding: calc(100% / 12);
+		transform-origin: 50% -18.75%;
+		background: #30151e;
+		box-shadow: 0 4px #190a14ae, 3px 7px 5px #18071261;
+	}
+	.frame {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		pointer-events: none;
+	}
+	.portrait .glint {
+		inset: auto -5% -3% auto;
+		width: 24%;
+		height: 24%;
+		animation-delay: -.7s;
+	}
+	.portrait:is(:hover, :focus-visible) { filter: brightness(1.14); }
+	@media (prefers-reduced-motion: no-preference) {
+		.portrait { transition: transform .3s ease-out; }
+		.portrait:is(:hover, :focus-visible) { transform: rotate(-4deg); }
+		.portrait:active { transform: rotate(2deg); }
+	}
+
+	:global(html:has(#keeper-details[open])) { overflow: hidden; }
+	#keeper-details {
+		--brass: #ffcb79;
+		--ink: #ffecc9;
+		--gutter: clamp(.875rem, 5vw, 1.5rem);
+		margin: auto;
+		padding: 0;
+		width: min(29rem, 92vw);
+		max-height: 90dvh;
+		overflow: auto;
+		overscroll-behavior: contain;
+		pointer-events: auto;
+		background: #2c1721;
+		color: var(--ink);
+		border: 2px solid #e7a258;
+		box-shadow: 0 0 0 4px #35121b, 0 6px 0 4px #140910, 0 18px 60px #12070f80;
+	}
+	#keeper-details::backdrop {
+		background: #120710b8;
+		backdrop-filter: blur(4px);
+		pointer-events: auto;
+	}
+	section { padding: 0 var(--gutter) var(--gutter); box-shadow: inset 0 0 0 3px #633329; }
+	header, h2, .identity, footer, a { display: flex; align-items: center; }
+	header {
+		justify-content: space-between;
+		border-bottom: 1px solid #915039;
+		padding: .3rem 0;
+	}
+	h2 { gap: .55rem; font: 1.3rem/1.3 var(--tavern-pixel); color: var(--brass); }
+	form button {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		margin-right: -.5rem;
+		color: #e3af87;
+	}
+	form button:hover { color: #fff4d3; }
+	.identity { gap: 1.25rem; padding: .85rem .3rem; }
+	.photo {
+		width: clamp(4rem, 19vw, 4.5rem);
+		flex: none;
+		aspect-ratio: 1;
+		box-shadow: 0 0 0 2px #170c13, 0 0 0 4px #c7824c, 0 3px 0 4px #542328;
+	}
+	strong { font: 1.65rem/1.3 var(--tavern-pixel); }
+	p { font: 400 .9375rem/1.5 system-ui, sans-serif; color: #e6c3ab; margin-top: .25rem; }
+	dl { display: grid; gap: .55rem; }
+	.works { margin-bottom: .9rem; border-block: 1px solid #81402f; background: #3d2026; }
+	.works a {
+		display: grid;
+		grid-template-columns: auto 3.4em 1fr auto;
+		gap: .4rem;
+		padding: .35rem .5rem;
+		background: transparent;
+		border: none;
+		box-shadow: none;
+	}
+	.works a + a { border-top: 1px dashed #86513b; }
+	.works b { font-weight: 400; color: var(--brass); }
+	.works span { font: .85rem/1.4 system-ui, sans-serif; }
+	.works i { font: 1.2rem/1 system-ui, sans-serif; }
+	.works a:hover { background: #603027; }
+	dt {
+		display: flex;
+		align-items: center;
+		gap: .65rem;
+		color: var(--brass);
+		font-size: 1rem;
+		margin-bottom: .42rem;
+	}
+	dt::after { content: ""; flex: 1; height: 1px; background: #774232; }
+	dd {
+		display: grid;
+		grid-auto-columns: 1fr;
+		grid-auto-flow: column;
+		gap: .625rem 0;
+		font: 500 clamp(.75rem, 3.4vw, .875rem)/1.35 system-ui, sans-serif;
+		overflow-wrap: anywhere;
+	}
+	dd span { display: grid; justify-items: center; gap: .4rem; }
+	dd img {
+		box-sizing: content-box;
+		width: 26px;
+		height: 26px;
+		object-fit: contain;
+		padding: 5px;
+		background: #fff4de;
+		box-shadow: 0 0 0 2px #a4653b, 0 3px 0 2px #170a10;
+	}
+	footer { gap: .875rem; margin-top: 1rem; }
+	a {
+		flex: 1;
+		justify-content: center;
+		gap: .45rem;
+		min-height: 44px;
+		font-size: 1.05rem;
+		color: var(--ink);
+		border: 2px solid #d79553;
+		background: #572734;
+		box-shadow: inset 0 2px #854038, inset 0 -3px #371622, 0 3px #170b12;
+	}
+	a:hover { color: white; background: #793641; }
+	a:active { transform: translateY(2px); }
+	#keeper-details :is(button, a):focus-visible { outline-offset: 1px; }
+	@media (max-width: 23rem) {
+		dd:has(span:nth-child(4)) { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
+		footer { flex-wrap: wrap; }
+		a { flex-basis: 6rem; }
+	}
+</style>

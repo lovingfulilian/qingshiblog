@@ -1095,7 +1095,7 @@ function disableAnimation() {
       }
 
     });
-    window.swup.hooks.on("visit:start", (visit: { to: { url: string } }) => {
+    window.swup.hooks.on("visit:start", (visit: { to: { url: string; hash?: string } }) => {
       // Start progress bar
       const progressBar = document.getElementById("progress-bar");
       if (progressBar) {
@@ -1184,7 +1184,7 @@ function disableAnimation() {
           // 移除隐藏类让壁纸出现（display:none 由 CSS 类控制，需先移除类）
           wallpaperWrapper.classList.remove("mobile-hide-banner");
           wallpaperWrapper.style.display = "";
-          setTimeout(() => {
+          const restoreHomeLayout = () => {
             mainContentWrapper.classList.remove("mobile-main-no-banner");
             // 恢复与 SSR 一致的内联 top，而非 removeProperty（否则 CSS 的 70vh 会生效导致内容下移）
             const visitCurrentMode = document.documentElement.getAttribute("data-wallpaper-mode");
@@ -1211,7 +1211,10 @@ function disableAnimation() {
               mainContentWrapper.style.setProperty("margin-top", "0", "important");
             }
             // 不在此处恢复过渡动画，由 page:view 统一管理，避免与后续钩子冲突
-          }, 150);
+          };
+          // 返回文章列表时，先恢复横幅空间，再让 Swup 测量锚点。
+          if (visit.to.hash === "#tavern-posts") restoreHomeLayout();
+          else setTimeout(restoreHomeLayout, 150);
         } else {
           // 非首页：隐藏壁纸并移动内容
           wallpaperWrapper.classList.add("mobile-hide-banner");

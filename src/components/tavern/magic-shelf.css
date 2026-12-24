@@ -1,0 +1,355 @@
+/* 书脊和抽出来的封面共用皮革与烫金色。 */
+magic-shelf [data-kind="ruby"] {
+	--hide: #852238;
+	--shine: #c84b42;
+	--seam: #48111f;
+	--ink: #812b29;
+}
+magic-shelf [data-kind="jade"] {
+	--hide: #1b5c51;
+	--shine: #388573;
+	--seam: #132d32;
+	--ink: #235543;
+}
+magic-shelf [data-kind="iris"] {
+	--hide: #573669;
+	--shine: #916088;
+	--seam: #301b3c;
+	--ink: #643359;
+}
+.ms-rack {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: end;
+	justify-content: center;
+	background: linear-gradient(#1c0c1640, #1c0c16 26%, #351222);
+	box-shadow: 0 4px #4e1d21;
+}
+.ms-rack::after {
+	content: "";
+	position: absolute;
+	inset: 100% -1% -15%;
+	background:
+		linear-gradient(90deg, #4b161e, transparent 10% 85%, #37151c),
+		linear-gradient(#be6637 0 20%, #753125 20% 55%, #592023 55% 80%, #321119 80%);
+	box-shadow: 0 3px #1b0a12;
+}
+.ms-volume {
+	position: relative;
+	height: 95%;
+	width: 37%;
+	background: none;
+}
+.ms-volume[data-kind="jade"] { height: 100%; width: 26%; }
+.ms-volume[data-kind="iris"] { height: 91%; }
+.ms-volume:first-child .ms-spine { width: 66%; margin-left: auto; }
+.ms-volume:last-of-type .ms-spine { width: 62%; }
+.ms-spine {
+	container-type: size;
+	display: grid;
+	place-items: center;
+	width: 100%;
+	height: 100%;
+	position: relative;
+	background: linear-gradient(90deg,
+		var(--seam) 6%, var(--hide) 6% 12%, var(--shine) 12% 19%, var(--hide) 19% 79%,
+		color-mix(in srgb, var(--hide), var(--seam) 50%) 79% 87%, var(--seam) 87%);
+	border: 2px solid #180a15;
+	box-shadow: inset 0 3px var(--shine), inset 0 -4px var(--seam);
+	clip-path: polygon(7% 0,93% 0,93% 4%,100% 4%,100% 100%,0 100%,0 4%,7% 4%);
+}
+.ms-spine::before, .ms-spine::after {
+	content: "";
+	position: absolute;
+	inset: 7% 0 auto;
+	height: 4%;
+	background: linear-gradient(90deg, #9b4424 8%, #ffe081 8% 35%, #e49740 35% 81%, #933e23 81%);
+	box-shadow: 0 2px #3a111c;
+}
+.ms-spine::after { inset: auto 0 7%; }
+.ms-spine span {
+	position: absolute;
+	writing-mode: vertical-rl;
+	white-space: nowrap;
+	color: #ffdf94;
+	text-shadow: 1px 1px var(--seam);
+	font: 400 16.9cqh/1 var(--tavern-pixel);
+	letter-spacing: .035em;
+}
+.ms-short { display: none; }
+@media (max-width: 1130px) {
+	.ms-spine .ms-full { display: none; }
+	.ms-spine .ms-short { display: block; font-size: 28cqh; }
+	.ms-volume, .ms-volume[data-kind="jade"] { width: 33.33%; }
+	.ms-volume:first-child .ms-spine, .ms-volume:last-of-type .ms-spine { width: 78%; }
+	.ms-volume[data-kind="jade"] .ms-spine { width: 88%; margin-inline: auto; }
+}
+.ms-rack .glint {
+	width: 15%;
+	height: auto;
+	aspect-ratio: 1;
+	top: -6%;
+	right: 31%;
+	animation-delay: -1.56s;
+	pointer-events: none;
+}
+.ms-volume:not([data-out]):is(:focus-visible, :hover) { z-index: 1; }
+.ms-volume:not([data-out]):is(:focus-visible, :hover) .ms-spine {
+	filter: brightness(1.28);
+	transform: translateY(-8%);
+}
+.ms-volume[data-out] { opacity: 0; }
+.ms-volume:focus-visible { outline-offset: 1px; }
+.ms-volume:is(:first-child, :last-of-type)::before {
+	content: "";
+	position: absolute;
+	inset: -6% 0 -3% -16%;
+}
+.ms-volume:last-of-type::before { inset-inline: 0 -8%; }
+.ms-rack:has([data-out]) .glint { display: none; }
+
+html:has(#magic-book[open]) { overflow: hidden; }
+#magic-book {
+	position: fixed;
+	inset: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	max-width: none;
+	max-height: none;
+	width: 100%;
+	height: 100dvh;
+	background: none;
+	color: #4b211f;
+	pointer-events: auto;
+	overflow: hidden;
+}
+#magic-book[open] { display: grid; place-items: center; }
+#magic-book::backdrop {
+	background: #130710c9;
+	backdrop-filter: blur(4px);
+}
+.ms-desk {
+	width: min(95vw - 12px, 820px);
+	position: relative;
+}
+.ms-folio {
+	position: relative;
+	height: min(490px, 100dvh - 138px);
+}
+.ms-sheets, .ms-binding {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.ms-binding {
+	pointer-events: none;
+	filter: drop-shadow(0 6px 3px #190811ad) drop-shadow(0 18px 20px #0c050cb3);
+}
+.ms-binding[data-fallback] {
+	background: #ffefc7;
+	border: 8px solid var(--hide);
+	box-shadow: 0 6px #d1a061, 0 10px var(--seam);
+}
+.ms-entry {
+	position: absolute;
+	inset: 8.5% 4.6% 12%;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	text-align: left;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	touch-action: pan-y pinch-zoom;
+	scrollbar-width: thin;
+	scrollbar-color: #b78557 transparent;
+}
+.ms-heading, .ms-copy {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+	padding: 1rem clamp(25px, 4.2vw, 55px);
+	overflow-wrap: anywhere;
+}
+.ms-heading {
+	align-items: center;
+	padding-left: clamp(12px, 2.4vw, 34px);
+	text-align: center;
+	gap: 12px;
+	text-wrap: balance;
+}
+.ms-heading-art, .ms-emblem {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	flex: none;
+	gap: 16px;
+}
+.ms-heading-art::before, .ms-heading-art::after,
+.ms-emblem::before, .ms-emblem::after {
+	content: "";
+	background: #c08049;
+	width: 7px;
+	height: 7px;
+	transform: rotate(45deg);
+	box-shadow: 9px -9px #c080494d, -9px 9px #c080494d;
+}
+.ms-heading-art svg { width: 64px; height: auto; }
+.ms-index, .ms-date {
+	color: #834021;
+	font-size: 16px;
+	line-height: 1.45;
+}
+.ms-index { color: var(--ink); }
+.ms-date { font: 600 14px/1.5 system-ui, sans-serif; letter-spacing: .04em; }
+.ms-heading h2 {
+	font: 700 clamp(20px, 2vw, 26px)/1.5 system-ui, sans-serif;
+	color: #49201e;
+}
+#magic-book[data-kind="iris"] h2 { font: 400 36px/1.3 var(--tavern-pixel); color: var(--ink); }
+.ms-copy { gap: 24px; padding-right: clamp(12px, 2.4vw, 34px); }
+.ms-copy p { font: 500 clamp(16px, 1.25vw, 18px)/1.95 system-ui, sans-serif; }
+.ms-more {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	color: #fff4cc;
+	padding: 8px 18px;
+	background: var(--ink);
+	box-shadow: 0 3px var(--seam), inset 0 0 0 2px var(--hide), inset 0 0 0 3px #ecab61;
+	font-size: 17px;
+}
+#magic-book a:focus-visible { outline-color: var(--ink); outline-offset: 3px; }
+.ms-more:hover { filter: brightness(1.19); }
+a.ms-index:hover { text-decoration: underline; text-underline-offset: .25em; }
+
+/* 封面左侧的折边是书脊。打开后，沿同一条折线翻动内页。 */
+.ms-flight {
+	position: absolute;
+	inset: 0 0 0 50%;
+	pointer-events: none;
+	transform-origin: left center;
+}
+.ms-flight { transform-style: preserve-3d; visibility: hidden; }
+.ms-flight[data-moving] { visibility: visible; }
+.ms-edge {
+	position: absolute;
+	width: 13.5%;
+	height: 100%;
+	transform-origin: left center;
+	transform: rotateY(-90deg) translateX(-100%);
+	backface-visibility: hidden;
+}
+.ms-cover, .ms-lining {
+	position: absolute;
+	inset: 0;
+	backface-visibility: hidden;
+}
+.ms-cover {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 7%;
+	color: #ffe193;
+	font: 400 clamp(23px, 4vw, 36px)/1.35 var(--tavern-pixel);
+	letter-spacing: .08em;
+	text-shadow: 0 3px var(--seam);
+	background:
+		linear-gradient(90deg, var(--seam), transparent 4% 6%, var(--seam) 7%, transparent 8%),
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 58' width='70' height='58'%3E%3Cpath fill='%23ffd286' opacity='.16' d='M9 8h2v2h2v2h-2v2H9v-2H7v-2h2zM44 38h3v3h-3zM28 18h2v2h-2z'/%3E%3C/svg%3E"),
+		radial-gradient(ellipse at 53% 35%, var(--shine), var(--hide) 58%, var(--seam));
+	border: 4px solid var(--seam);
+	box-shadow: inset 0 0 0 3px var(--shine), 0 3px #efcb8d, 0 5px var(--seam);
+}
+.ms-cover::before {
+	content: "";
+	position: absolute;
+	inset: 5% 6% 5% 12%;
+	border: 5px double #e6a760;
+	outline: 2px solid #f7ce7638;
+	outline-offset: 7px;
+}
+.ms-emblem svg { width: min(98px, 18vw, 18dvh); height: auto; }
+.ms-emblem::before, .ms-emblem::after { background: #ffda84; }
+.ms-lining {
+	position: absolute;
+	inset: 0;
+	backface-visibility: hidden;
+	overflow: hidden;
+	background: linear-gradient(90deg, #dba974, #ffedc6 10%, #fff3d5 68%, #f3d6a2);
+	box-shadow: inset 0 0 0 2px #ce965b, 0 6px 20px #38162528;
+}
+.ms-lining { transform: rotateY(180deg); }
+.ms-paper-motion {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+	max-width: none;
+}
+.ms-close, .ms-pager button {
+	width: 44px;
+	height: 44px;
+	display: grid;
+	place-items: center;
+	color: #ffebb9;
+	background: #451e27;
+	border: 2px solid #edaa5e;
+	box-shadow: inset 0 3px #7e4032, inset 0 -3px #30131e, 0 3px #1e0911;
+}
+.ms-close {
+	position: absolute;
+	right: 14px;
+	top: 1%;
+	z-index: 1;
+	background: #8b2533;
+	box-shadow: inset 0 3px #c85146, inset 0 -3px #5c1623, 0 4px #40162562;
+}
+.ms-pager:not([hidden]) {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: clamp(10px, 3vw, 24px);
+	margin-top: 28px;
+}
+.ms-pager button { font: 24px/1 system-ui, sans-serif; }
+.ms-pager button:disabled { opacity: .42; cursor: default; }
+.ms-pager output { min-width: 8.4em; font-size: 17px; color: #ffdfa4; text-align: center; }
+.ms-close:hover, .ms-pager button:enabled:hover { filter: brightness(1.35); }
+@media (prefers-reduced-motion: no-preference) {
+	.ms-spine { transition: transform .18s, filter .18s; }
+	#magic-book::backdrop { animation: book-dim .75s ease both; }
+	@keyframes book-dim { from { background: transparent; backdrop-filter: blur(0); } }
+}
+@media (max-width: 680px) {
+	.ms-desk { width: min(440px, 93vw); }
+	.ms-folio { height: min(580px, 100dvh - 124px); }
+	.ms-close { right: 5px; top: 0; }
+	.ms-entry { display: flex; flex-direction: column; inset: 8.5% 24px 10% 17px; }
+	.ms-heading, .ms-copy { padding: 12px; gap: 10px; flex: none; }
+	.ms-heading { margin-top: auto; }
+	.ms-heading-art svg { width: 42px; }
+	.ms-heading h2 { font-size: 19px; }
+	.ms-copy { gap: 18px; margin-bottom: auto; padding-top: 2px; align-items: center; }
+	.ms-copy p { line-height: 1.75; }
+	.ms-flight { left: 0; }
+	.ms-volume { min-width: 33.33%; }
+	.ms-pager output { font-size: 15px; }
+}
+@media (max-height: 620px) and (max-width: 680px) {
+	.ms-heading-art { display: none; }
+	.ms-heading h2 { font-size: 17px; }
+	.ms-copy p { font-size: 15px; line-height: 1.6; }
+}
+@media (max-height: 510px) {
+	.ms-heading-art { display: none; }
+	.ms-heading, .ms-copy { padding-block: 6px; gap: 8px; }
+	.ms-copy p { line-height: 1.55; }
+	.ms-pager:not([hidden]) { margin-top: 14px; }
+	.ms-folio { height: calc(100dvh - 93px); }
+}

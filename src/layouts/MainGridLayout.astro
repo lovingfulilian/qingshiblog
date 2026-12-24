@@ -1,4 +1,6 @@
 ---
+import TavernVista from "@/components/tavern/TavernVista.astro";
+import TavernSigns from "@/components/tavern/TavernSigns.astro";
 import Live2DWidget from "@components/features/Live2DWidget.astro";
 
 import SpineModel from "@components/features/SpineModel.astro";
@@ -313,6 +315,7 @@ const hasMultipleImages =
 	</script>
 )}
 
+<TavernVista />
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
 <div
@@ -1086,6 +1089,7 @@ const hasMultipleImages =
           data-show-both-sidebars-on-post={sidebarLayoutConfig.showBothSidebarsOnPostPage ? "true" : "false"}
         >
 
+            <TavernSigns />
             {/* 渲染左侧边栏 - 根据position和tabletSidebar配置显示 */}
             {/*
                 如果全局配置为双侧栏(position: both)或仅左侧栏(position: left)，则使用静态容器(不被swup替换)，避免闪烁。

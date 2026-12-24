@@ -1,8 +1,15 @@
 {
 	"name": "firefly",
+	"main": "./worker/index.js",
 	"compatibility_date": "2025-01-01",
 	"compatibility_flags": ["nodejs_compat"],
 	"assets": {
-		"directory": "./dist"
-	}
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "404-page"
+	},
+	"durable_objects": {
+		"bindings": [{ "name": "VIEWS", "class_name": "VisitCounter" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["VisitCounter"] }]
 }

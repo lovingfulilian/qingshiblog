@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import PixelIcon from "@/components/tavern/PixelIcon.astro";
+import { works } from "@/config/tavernConfig";
 import { profileConfig } from "@/config/profileConfig";
 import { url } from "@/utils/url-utils";
 
@@ -49,6 +50,13 @@ const encodeContactValue = (value: string) =>
     <div class="text-center text-neutral-400 mb-2.5 transition">
       {profileConfig.bio}
     </div>
+		<div class="keeper-works" role="group" aria-label="个人作品">
+			{works.map(({ title, stamp, href, icon }) => (
+				<a href={href} target="_blank" rel="me noopener" title={stamp} aria-label={`${title} · ${stamp}`}>
+					<PixelIcon name={icon} size={20} />{title}<span aria-hidden="true">↗</span>
+				</a>
+			))}
+		</div>
 		<div class="flex flex-wrap gap-2 justify-center mb-1">
 			{profileConfig.links.map((item) => {
 				const showName = profileConfig.links.length === 1 || item.showName;
@@ -115,6 +123,26 @@ const encodeContactValue = (value: string) =>
 	</div>
 </dialog>
 </div>
+
+<style>
+	.keeper-works {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-evenly;
+		margin: 0 -.4rem .9rem;
+		border-block: 1px dashed var(--tavern-rule);
+	}
+	.keeper-works a {
+		display: inline-flex;
+		align-items: center;
+		gap: .3rem;
+		min-height: 44px;
+		font: 1rem/1.25 var(--tavern-pixel);
+		color: var(--tavern-ink);
+	}
+	.keeper-works span { font: .88rem system-ui; }
+	.keeper-works a:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+</style>
 
 <script>
 	document.querySelectorAll<HTMLElement>("[data-profile-card]").forEach((card) => {
