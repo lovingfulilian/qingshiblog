@@ -1,0 +1,17 @@
+name: 文章勘误
+description: 指出文章中的错误或过期内容
+title: "[勘误] "
+body:
+  - type: input
+    id: article
+    attributes:
+      label: 文章链接
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: 原文与修改建议
+      description: 请注明对应段落。如有参考资料，欢迎附上链接。
+    validations:
+      required: true

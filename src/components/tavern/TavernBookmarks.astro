@@ -1,0 +1,123 @@
+---
+import { getSortedPostsList } from "@/utils/content-utils";
+import { getPostUrlBySlug } from "@/utils/url-utils";
+
+const entries = (await getSortedPostsList()).filter(({ data }) => !data.draft && !data.hidden);
+---
+
+<tavern-bookmarks hidden data-pagefind-ignore>
+	<button type="button" class="shelf" aria-haspopup="dialog" aria-controls="reading-shelf">
+		<svg width="16" height="18" viewBox="0 0 8 9" aria-hidden="true" fill="currentColor">
+			<path d="M1 0h6v9H6V8H5V7H3v1H2v1H1z"/>
+		</svg>
+		收藏 <output>0</output>
+	</button>
+	<dialog id="reading-shelf" aria-labelledby="shelf-title">
+		<form method="dialog">
+			<h3 id="shelf-title">我的收藏</h3>
+			<button aria-label="关闭收藏">×</button>
+		</form>
+		<ul>
+			{entries.map(({ id, data }) => (
+				<li data-entry={id} hidden>
+					<a href={getPostUrlBySlug(id)}>{data.title}</a>
+					<button type="button" aria-label={`取消收藏《${data.title}》`} title="取消收藏">★</button>
+				</li>
+			))}
+		</ul>
+		<p>收藏只保存在当前浏览器。</p>
+	</dialog>
+</tavern-bookmarks>
+
+<script>
+	const key = "qingshi.saved-posts";
+	class TavernBookmarks extends HTMLElement {
+		private events?: AbortController;
+
+		connectedCallback() {
+			this.events?.abort();
+			this.events = new AbortController();
+			const { signal } = this.events;
+			const dialog = this.querySelector("dialog")!;
+			const opener = this.querySelector("button")!;
+			const count = this.querySelector("output")!;
+			const ribbons = document.querySelectorAll<HTMLButtonElement>("[data-save-post]");
+			const items = [...this.querySelectorAll<HTMLElement>("li[data-entry]")];
+			const known = new Set(items.map(item => item.dataset.entry!));
+			const saved = new Set<string>();
+			const render = () => {
+				count.value = String(saved.size);
+				if (!saved.size && dialog.open) dialog.close();
+				this.hidden = !saved.size;
+				for (const item of items) item.hidden = !saved.has(item.dataset.entry!);
+				for (const button of ribbons) {
+					const id = button.dataset.savePost!;
+					button.hidden = !known.has(id);
+					button.setAttribute("aria-pressed", String(saved.has(id)));
+					button.title = saved.has(id) ? "取消收藏" : "收藏到本机";
+				}
+			};
+			const load = () => {
+				try {
+					const ids: unknown = JSON.parse(localStorage.getItem(key) || "[]");
+					saved.clear();
+					if (Array.isArray(ids)) for (const id of ids) if (known.has(id)) saved.add(id);
+				} catch { /* 禁用本地存储时只在本次浏览中生效。 */ }
+				render();
+			};
+			const toggle = (id: string) => {
+				if (saved.has(id)) saved.delete(id);
+				else saved.add(id);
+				try { localStorage.setItem(key, JSON.stringify([...saved])); } catch { /* 本页仍可使用 */ }
+				render();
+			};
+			load();
+			for (const button of ribbons) {
+				button.addEventListener("click", () => toggle(button.dataset.savePost!), { signal });
+			}
+			opener.addEventListener("click", () => dialog.showModal(), { signal });
+			dialog.addEventListener("click", (event) => {
+				const target = event.target as HTMLElement;
+				if (target.closest("a")) dialog.close();
+				const item = target.closest<HTMLElement>("li[data-entry]");
+				if (item && target.closest("button")) {
+					toggle(item.dataset.entry!);
+					if (dialog.open) dialog.querySelector<HTMLButtonElement>("li:not([hidden]) button")?.focus();
+					else document.querySelector<HTMLButtonElement>('[data-save-post]:not([hidden])')?.focus();
+				}
+			}, { signal });
+			window.addEventListener("storage", event => {
+				if (!event.key || event.key === key) load();
+			}, { signal });
+		}
+		disconnectedCallback() { this.events?.abort(); }
+	}
+	if (!customElements.get("tavern-bookmarks")) customElements.define("tavern-bookmarks", TavernBookmarks);
+</script>
+
+<style>
+	tavern-bookmarks[hidden], li[hidden] { display:none; }
+	button { color:var(--primary); cursor:pointer; }
+	.shelf { display:flex; gap:4px; align-items:center; font-size:16px; padding:8px 2px; white-space:nowrap; }
+	@media (max-width:370px) { .shelf { font-size:14px; } }
+	#reading-shelf {
+		margin:auto;
+		padding:18px 24px;
+		width:min(90vw, 530px);
+		max-height:75dvh;
+		color:var(--text-body);
+		background:var(--card-bg);
+		border:3px double var(--tavern-border);
+		border-radius:6px;
+		font:16px/1.55 system-ui,sans-serif;
+		overscroll-behavior:contain;
+	}
+	#reading-shelf::backdrop { background:#110712cd; }
+	form,li { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+	form { font:24px/1.5 var(--tavern-pixel); color:var(--tavern-ink); }
+	li { border-top:1px solid var(--card-border); padding-block:7px; }
+	#reading-shelf button { min-width:40px; min-height:40px; font-size:22px; }
+	#reading-shelf li a { color:var(--text-title); padding:5px 0; font:inherit; overflow-wrap:anywhere; }
+	#reading-shelf li a:hover { color:var(--primary); }
+	p { font-size:13px; color:var(--text-muted); margin-top:10px; }
+</style>

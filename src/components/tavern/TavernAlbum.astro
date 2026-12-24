@@ -1,0 +1,286 @@
+---
+import { Image } from "astro:assets";
+import { selections } from "@/config/tavernConfig";
+import { getSortedPostsList } from "@/utils/content-utils";
+import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { getPostUrlBySlug } from "@/utils/url-utils";
+
+const covers = import.meta.glob<{ default: ImageMetadata }>(
+	"/src/content/posts/images/*.png",
+);
+const posts = await getSortedPostsList();
+const photos = selections.flatMap(([name, alt]) => {
+	const post = posts.find(
+		({ data }) =>
+			!data.draft &&
+			!data.hidden &&
+			!data.password &&
+			data.image === `./images/${name}`,
+	);
+	const load = covers[`/src/content/posts/images/${name}`];
+	if (!post || !load) return [];
+	return [
+		{
+			src: load(),
+			alt,
+			title: post.data.title,
+			date: formatDateToYYYYMMDD(post.data.published),
+			url: getPostUrlBySlug(post.id),
+		},
+	];
+});
+---
+
+<dialog id="tavern-album" aria-labelledby="album-title" data-pagefind-ignore>
+	<tavern-album>
+		<header>
+			<h2 id="album-title">旅店相簿</h2>
+			<form method="dialog">
+				<button aria-label="关闭相簿" type="submit">
+					<svg width="20" height="20" viewBox="0 0 12 12" aria-hidden="true">
+						<path d="M1 1h2v2H1zM3 3h2v2H3zM5 5h2v2H5zM7 7h2v2H7zM9 9h2v2H9zM1 9h2v2H1zM3 7h2v2H3zM7 3h2v2H7zM9 1h2v2H9z" fill="currentColor" />
+					</svg>
+				</button>
+			</form>
+		</header>
+		<div class="prints" aria-live="polite" aria-atomic="true">
+			{photos.map(({ src, alt, title, url, date }, index) => (
+				<figure hidden={index !== 0}>
+					<Image
+						src={src}
+						alt={alt}
+						widths={[640, 1024, 1600]}
+						sizes="(max-width: 1000px) 90vw, 960px"
+						format="webp"
+						quality={86}
+						loading="lazy"
+						draggable="false"
+					/>
+					<figcaption>
+						<time datetime={date}>{date.replaceAll("-", ".")}</time>
+						<a href={url}>
+							<span>{title}</span>
+							<b>读原文 →</b>
+						</a>
+					</figcaption>
+				</figure>
+			))}
+			{!photos.length && <p>还没有挂上照片。</p>}
+		</div>
+		{photos.length > 1 && (
+			<div class="pager">
+				<button type="button" data-step="-1" aria-label="上一张">
+					<svg width="20" height="20" viewBox="0 0 12 12" aria-hidden="true">
+						<path d="M9 1H7v2H5v2H3v2h2v2h2v2h2V9H7V7H5V5h2V3h2z" fill="currentColor"/>
+					</svg>
+				</button>
+				<span><strong>01</strong> / {String(photos.length).padStart(2, "0")}</span>
+				<button type="button" data-step="1" aria-label="下一张">
+					<svg width="20" height="20" viewBox="0 0 12 12" aria-hidden="true">
+						<path d="M3 1h2v2h2v2h2v2H7v2H5v2H3V9h2V7h2V5H5V3H3z" fill="currentColor"/>
+					</svg>
+				</button>
+			</div>
+		)}
+	</tavern-album>
+</dialog>
+
+<script>
+	class TavernAlbum extends HTMLElement {
+		private events?: AbortController;
+
+		connectedCallback() {
+			this.events?.abort();
+			this.events = new AbortController();
+			const { signal } = this.events;
+			const dialog = this.closest("dialog")!;
+			const photos = [...this.querySelectorAll("figure")];
+			const page = this.querySelector("strong");
+			let index = photos.findIndex((photo) => !photo.hidden);
+
+			// 仅点击外侧遮罩时关闭，保留原生 Esc 和焦点恢复行为。
+			dialog.addEventListener("click", (event) => {
+				if (event.target === dialog) dialog.close();
+			}, { signal });
+			this.addEventListener("click", (event) => {
+				if ((event.target as Element).closest("a")) dialog.close();
+			}, { signal });
+
+			if (!page || photos.length < 2) return;
+			const print = this.querySelector<HTMLElement>(".prints")!;
+			const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+			const turn = (step: number) => {
+				photos[index].hidden = true;
+				index = (index + step + photos.length) % photos.length;
+				photos[index].hidden = false;
+				if (motion.matches) {
+					print.getAnimations().forEach(animation => animation.cancel());
+					print.animate([
+						{ transform: `rotate(${step * 1.5}deg)` },
+						{ transform: `rotate(${step * -0.6}deg)` },
+						{ transform: "rotate(0)" },
+					], { duration: 430, easing: "ease-out" });
+				}
+				page.textContent = String(index + 1).padStart(2, "0");
+			};
+			for (const button of this.querySelectorAll<HTMLButtonElement>("[data-step]")) {
+				button.addEventListener("click", () => turn(Number(button.dataset.step)), { signal });
+			}
+			dialog.addEventListener("keydown", (event) => {
+				if (event.altKey || event.ctrlKey || event.metaKey) return;
+				if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+				event.preventDefault();
+				turn(event.key === "ArrowLeft" ? -1 : 1);
+			}, { signal });
+
+			// 仅接管照片上的横向滑动，留出纵向滚动和双指缩放。
+			let start: PointerEvent | undefined;
+			this.addEventListener("pointerdown", (event) => {
+				if (event.isPrimary && event.target instanceof HTMLImageElement) {
+					start = event;
+					event.target.setPointerCapture(event.pointerId);
+				}
+			}, { signal });
+			this.addEventListener("pointercancel", () => { start = undefined; }, { signal });
+			this.addEventListener("pointerup", (event) => {
+				if (start?.pointerId !== event.pointerId) return;
+				const dx = event.clientX - start.clientX;
+				const dy = event.clientY - start.clientY;
+				start = undefined;
+				if (Math.abs(dx) > Math.max(36, Math.abs(dy) * 1.5)) turn(dx < 0 ? 1 : -1);
+			}, { signal });
+		}
+
+		disconnectedCallback() {
+			this.events?.abort();
+		}
+	}
+	if (!customElements.get("tavern-album")) customElements.define("tavern-album", TavernAlbum);
+</script>
+
+<style>
+	:global(html:has(#tavern-album[open])) { overflow: hidden; }
+	#tavern-album {
+		--gold: #ffc875;
+		--paper: #ffebc4;
+		margin: auto;
+		padding: 0;
+		width: min(94vw, 1000px, max(32rem, 121dvh - 10rem));
+		max-height: 95dvh;
+		background: transparent;
+		border: none;
+		color: var(--paper);
+		pointer-events: auto;
+		overscroll-behavior: contain;
+	}
+	#tavern-album::backdrop {
+		background: #100610dc;
+		backdrop-filter: blur(5px);
+		pointer-events: auto;
+	}
+	tavern-album { display: block; padding: 4px 2% 8px; }
+	header, .pager {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: relative;
+		gap: 1.25rem;
+	}
+	header { padding-bottom: 2rem; }
+	h2 {
+		font: 1.5rem/1.3 var(--tavern-pixel, monospace);
+		letter-spacing: .12em;
+		color: var(--gold);
+		text-shadow: 2px 2px #731e2d;
+		padding: .4rem 0;
+	}
+	h2::before, h2::after { content: "✦"; font: 1rem serif; margin: 0 .8rem; vertical-align: .18em; }
+	form { position: absolute; right: 0; }
+	button, b {
+		display: inline-grid;
+		place-items: center;
+		min-width: 44px;
+		min-height: 44px;
+		border: 2px solid #e89d5f;
+		background: #721e32;
+		color: var(--paper);
+		box-shadow: inset 0 3px #a73b42, inset 0 -4px #4e1023, 0 3px #240f19;
+		cursor: pointer;
+	}
+	button:hover, a:hover b { background: #a0313a; color: white; }
+	button:active { transform: translateY(2px); }
+	:is(button, a):focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+	.prints {
+		position: relative;
+		transform-origin: center -10px;
+		padding: clamp(.55rem, 1.3vw, .95rem);
+		color: #381b1b;
+		background: var(--paper);
+		border: 2px solid #ad672f;
+		box-shadow: inset 0 0 0 3px #ffdb98, 0 5px #703923, 0 8px #210f19;
+	}
+	/* 一根细麻绳，两只木夹。 */
+	header::after {
+		content: "";
+		position: absolute;
+		bottom: 10px;
+		width: 104%;
+		height: 5px;
+		background: repeating-linear-gradient(120deg, #82513b 0 4px, #a27242 4px 7px);
+		border-block: 1px solid #472326;
+	}
+	.prints::before, .prints::after {
+		content: "";
+		position: absolute;
+		top: -24px;
+		left: 12%;
+		width: 15px;
+		height: 39px;
+		background: linear-gradient(#f5bb6d 40%, #854732 40% 49%, #e39950 49%);
+		border: 2px solid #66372e;
+		box-shadow: inset 3px 0 #ffd591, inset -3px 0 #bd7041, 2px 3px #32151499;
+		transform: rotate(-6deg);
+		z-index: 1;
+	}
+	.prints::after { left: auto; right: 12%; transform: rotate(6deg); }
+	figure { margin: 0; }
+	figure img:active { cursor: grabbing; }
+	figure img {
+		cursor: grab;
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: contain;
+		touch-action: pan-y pinch-zoom;
+		user-select: none;
+		background: #210f19;
+	}
+	figcaption { padding: .7rem .4rem .15rem; text-align: left; }
+	time { color: #864226; font: bold .85rem monospace; letter-spacing: .06em; }
+	a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		color: inherit;
+		line-height: 1.45;
+		font-size: clamp(1rem, 1.65vw, 1.25rem);
+		font-weight: 700;
+		overflow-wrap: anywhere;
+	}
+	a:hover { color: #882030; }
+	b { flex-shrink: 0; font-size: .9rem; padding: 0 .8rem; }
+	.pager { margin-top: 1.5rem; font: 1rem monospace; }
+	.pager strong { color: var(--gold); }
+	@media (max-width: 550px) {
+		a { display: grid; gap: .6rem; }
+		b { justify-self: end; }
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		figure:not([hidden]) { animation: pin-photo .24s ease-out; }
+		@keyframes pin-photo {
+			from { opacity: .4; transform: translateY(5px); }
+		}
+	}
+</style>

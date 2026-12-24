@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" shape-rendering="crispEdges">
+	<!-- 正中一段作伸缩边，四角铜件保持原尺寸 -->
+	<defs>
+		<g id="rail">
+			<path fill="#411d20" d="M14 0h36v6H14z"/>
+			<path fill="#a75b37" d="M14 1h36v2H14z"/>
+			<path fill="#db9151" d="M14 1h36v1H14z"/>
+			<path fill="#80412e" d="M20 6h24v1H20z"/>
+		</g>
+		<g id="cap">
+			<path fill="#321420" d="M0 9h3V5h2V3h4V0h13v5h-4v3h-6v4H8v6H5v4H0z"/>
+			<path fill="#994028" d="M1 9h3V5h2V4h3V1h12v3h-4v3h-6v4H7v6H4v4H1z"/>
+			<path fill="#e89943" d="M1 9h3V6h2V4h3V1h12v2h-7v2H9v4H5v5H3v7H1z"/>
+			<path fill="#ffda83" d="M3 9h2V6h1V5h3V3h5v2H9v4H5v5H3zM17 1h4v1h-4zM1 17h1v4H1z"/>
+			<path fill="#f7b750" d="M9 7h2v2h2v2h-2v2H9v-2H7V9h2z"/>
+			<path fill="#ffedb5" d="M9 8h2v2H9z"/>
+			<path fill="#ad582d" d="M7 14h1v6h4v1H6v-5h1zM14 7V6h7v6h-1V8h-6z"/>
+		</g>
+	</defs>
+	<use href="#rail"/>
+	<use href="#rail" transform="rotate(90 32 32)"/>
+	<use href="#rail" transform="rotate(180 32 32)"/>
+	<use href="#rail" transform="rotate(270 32 32)"/>
+	<use href="#cap"/>
+	<use href="#cap" transform="rotate(90 32 32)"/>
+	<use href="#cap" transform="rotate(180 32 32)"/>
+	<use href="#cap" transform="rotate(270 32 32)"/>
+</svg>

@@ -1,0 +1,12 @@
+name: 阅读体验建议
+description: 提出希望博客改进的地方
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 希望改进什么？
+      description: 可以说说在哪个页面遇到了不便，以及你希望怎样使用它。
+    validations:
+      required: true

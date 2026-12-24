@@ -1,0 +1,385 @@
+html:root {
+	--tavern-pixel: var(--font-fusion-pixel, monospace);
+	--radius-large: 6px;
+	--tavern-border: #c6925e;
+	--tavern-light: #fff3d5;
+	--tavern-rule: #c49b67;
+	--tavern-shadow: #9e694737;
+	--tavern-ink: #703724;
+	--tavern-paper: #f7e6ce;
+	--tavern-wood: #311722;
+	--tavern-trim: #9f5731;
+}
+html:root:not(.dark) {
+	--page-bg: #f6e8d2;
+	--card-bg: #fff7e7;
+	--text-title: #401422;
+	--text-body: #583934;
+	--text-muted: #77564a;
+	--primary: #95451f;
+	--primary-hover: #76321e;
+	--btn-regular-bg: #f5e3ca;
+	--btn-content: #87412d;
+	--float-panel-bg: #fff5df;
+	--accent-gold: #ac6525;
+	--card-border: #e1c096;
+}
+html:root.dark {
+	--page-bg: #190e16;
+	--card-bg: #2b1820;
+	--card-bg-transparent: #2b1820ee;
+	--primary: #f9b75e;
+	--primary-hover: #ffd78c;
+	--accent-gold: #f1a44e;
+	--text-title: #ffebcb;
+	--text-body: #ddc5b2;
+	--text-muted: #c4a08e;
+	--content-meta: #c4a08e;
+	--card-border: #5a3230;
+	--btn-regular-bg: #452329;
+	--btn-regular-bg-hover: #623134;
+	--btn-regular-bg-active: #753e33;
+	--btn-plain-bg-hover: #65333680;
+	--btn-plain-bg-active: #77333787;
+	--btn-content: #f2be81;
+	--btn-card-bg-hover: #452125;
+	--btn-card-bg-active: #56232c;
+	--line-divider: #57302e;
+	--line-color: #653a38;
+	--meta-divider: #724444;
+	--selection-bg: #e49d494d;
+	--muted: #40242b;
+	--float-panel-bg: #2b171ef7;
+	--link-underline: #bf8250;
+	--link-hover: #bd783950;
+	--link-active: #cc873c60;
+	--tavern-border: #724034;
+	--tavern-light: #46252a;
+	--tavern-rule: #7a4432;
+	--tavern-shadow: #0d070b;
+	--tavern-ink: #ffd184;
+	--tavern-paper: #381d26;
+}
+body {
+	background-color: var(--page-bg);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Cpath fill='%23be7441' opacity='.07' d='M6 4h2v2h2v2H8v2H6V8H4V6h2zM32 30h2v2h2v2h-2v2h-2v-2h-2v-2h2z'/%3E%3C/svg%3E");
+}
+body #main-grid .card-base {
+	border-radius: var(--radius-large);
+	border: 1px solid var(--card-border);
+	box-shadow: inset 0 1px var(--tavern-light), 0 4px var(--tavern-shadow);
+	backdrop-filter: none;
+}
+body #main-grid .card-base a:focus-visible, #navbar :focus-visible {
+	outline: 2px dashed var(--primary);
+	outline-offset: 2px;
+}
+
+/* 顶栏一直保留酒馆的深木色，菜单与搜索面板跟随明暗主题。 */
+html #top-row #navbar-wrapper #navbar > div:first-child {
+	background: #211019 !important;
+	border: 0 !important;
+	border-bottom: 2px solid #904125 !important;
+	box-shadow: inset 0 -3px #482025, 0 3px #160911ad !important;
+	backdrop-filter: none !important;
+}
+#navbar .tavern-nav {
+	max-width: 1320px;
+	color: #ffdfab;
+	font-family: var(--tavern-pixel);
+}
+#navbar .tavern-brand { padding-inline:0; }
+#navbar .tavern-brand > div {
+	color: #ffd28a !important;
+	font: 400 24px/1 var(--tavern-pixel) !important;
+	gap: 11px;
+	white-space: nowrap;
+	text-shadow: 0 2px #703223;
+}
+#navbar .tavern-nav .dropdown-container > .btn-plain {
+	color: #f5d8b7 !important;
+	font-size: 19px;
+	font-weight: 400;
+}
+#navbar .tavern-nav .dropdown-container > .btn-plain:hover,
+body.is-home #navbar .tavern-nav .dropdown-container > a[href="/"] {
+	color: #ffbe57 !important;
+}
+body.is-home #navbar .dropdown-container > a[href="/"]::after {
+	content:"";
+	position:absolute;
+	bottom:-14px;
+	width:60%;
+	height:3px;
+	background:#ffc261;
+	box-shadow:0 -2px #97412c;
+}
+#navbar .tavern-nav > div:last-child .btn-plain:not(.float-panel *) { color:#ffddaa !important; }
+#navbar .tavern-nav .dropdown-menu, #navbar .tavern-nav > div:last-child {
+	font-family: system-ui,sans-serif;
+}
+#navbar .tavern-nav .btn-plain:hover { background:#56242a99; }
+#navbar .tavern-brand:hover { background:transparent; }
+#navbar .tavern-brand .navbar-logo { width:40px; height:40px; margin:0; }
+#navbar .tavern-brand:hover .navbar-logo { transform: translateY(-2px); }
+
+/* 首页的文章与边栏用原有 Swup 容器重排，内页仍保留目录与双侧栏。 */
+#main-grid:has(#tavern-posts) {
+	width: min(100%, 1320px);
+	padding-top: 34px;
+	column-gap: 30px;
+}
+#main-grid:has(#tavern-posts) #category-bar-wrapper { display:none; }
+#tavern-posts, .keeper-label {
+	display: flex;
+	align-items: center;
+	height: 36px;
+	gap: 10px;
+	font: 400 26px/1.2 var(--tavern-pixel);
+	color: var(--tavern-ink);
+}
+#tavern-posts {
+	margin-bottom: 16px;
+	scroll-margin-top: 96px;
+	outline:none;
+}
+#tavern-posts h2 { font:inherit; }
+#tavern-posts span, .keeper-label span {
+	margin-inline: 10px;
+	flex:1;
+	height:2px;
+	background: var(--tavern-rule);
+	box-shadow:0 2px var(--tavern-shadow);
+	position:relative;
+}
+#tavern-posts span::before, #tavern-posts span::after, .keeper-label span::after {
+	content:"";
+	position:absolute;
+	top: -2px;
+	width: 6px;
+	height:6px;
+	background: var(--accent-gold);
+	transform: rotate(45deg);
+}
+#tavern-posts span::after, .keeper-label span::after { right:0; }
+#tavern-posts > a {
+	font-size:17px;
+	color:var(--text-muted);
+	padding:8px 0 8px 4px;
+}
+#tavern-posts > a:hover { color:var(--primary); }
+#tavern-posts > a b { font-weight:400; color:var(--accent-gold); }
+#main-grid .post-card-title { color:var(--text-title); text-wrap:pretty; }
+#main-grid .post-card-title:hover { color:var(--primary); }
+#main-grid .post-card-wrapper .description { color:var(--text-body); font-size:15px; line-height:1.75; }
+#main-grid .post-card-wrapper .post-card-image {
+	border-radius: 3px !important;
+	box-shadow: 0 0 0 1px var(--tavern-border);
+}
+#main-grid .post-card-bottom-tags .tag-item {
+	border-radius:3px;
+	background:var(--btn-regular-bg);
+	color:var(--btn-content);
+}
+#main-grid .post-card-bottom-tags a.tag-item:hover {
+	background:var(--btn-regular-bg-hover);
+}
+#main-grid [data-profile-card] {
+	padding:18px;
+	background:linear-gradient(160deg,var(--tavern-paper),var(--card-bg) 70%);
+	border:1px solid var(--tavern-border);
+	box-shadow:inset 0 0 0 3px var(--card-bg),inset 0 0 0 4px var(--tavern-light),0 4px var(--tavern-shadow);
+}
+.keeper-label { font-size:22px; margin-bottom:16px; gap:8px; }
+#main-grid [data-profile-card] > a {
+	width:112px;
+	height:112px;
+	border-radius:9px;
+	border:2px solid #ffcf91;
+	box-shadow:0 0 0 3px #773537,0 0 0 5px #df9d60,0 6px 0 2px var(--tavern-shadow);
+	margin-bottom: 17px;
+}
+@media (prefers-reduced-motion:no-preference) {
+	#main-grid [data-profile-card] .profile-avatar-image { transition:transform .2s steps(3); }
+	#main-grid [data-profile-card] > a:hover .profile-avatar-image { transform:scale(1.06); }
+}
+#main-grid [data-profile-card] .text-xl {
+	font:400 24px/1.25 var(--tavern-pixel);
+	color:var(--text-title);
+}
+#main-grid [data-profile-card] .text-neutral-400 { color:var(--text-body); font-size:14px; line-height:1.75; margin-bottom: 15px; }
+#main-grid [data-profile-card] .btn-regular { border-radius:4px; }
+#main-grid [data-profile-contact-dialog] { background:var(--card-bg); color:var(--text-title); }
+@media (min-width: 900px) {
+	#main-grid:has(#tavern-posts) {
+		grid-template-columns:minmax(0,1fr) clamp(265px,23vw,312px) !important;
+		grid-template-rows:auto 1fr auto !important;
+	}
+	#main-grid:has(#tavern-posts) > :has(> #swup-container) { grid-column:1 !important;grid-row:1/3; min-width:0; }
+	#main-grid:has(#tavern-posts) #left-sidebar { grid-column:2 !important; grid-row:1; }
+	#main-grid:has(#tavern-posts) #right-sidebar { grid-column:2 !important; grid-row:2; display:flex !important; }
+	#main-grid:has(#tavern-posts) .footer { grid-column:1/-1 !important; grid-row:3; }
+}
+@media (max-width: 899px) {
+	#main-grid:has(#tavern-posts) { grid-template-columns:minmax(0,1fr) !important; }
+	#main-grid:has(#tavern-posts) > :has(> #swup-container),
+	#main-grid:has(#tavern-posts) .footer { grid-column:1 !important; }
+	#main-grid:has(#tavern-posts) #left-sidebar,
+	#main-grid:has(#tavern-posts) #right-sidebar { display:none !important; }
+	#main-grid:has(#tavern-posts) #mobile-bottom-sidebar { display:block; }
+}
+@media (max-width: 760px) {
+	#navbar .tavern-brand > div { gap:6px; font-size:20px !important; }
+	#navbar .tavern-brand .navbar-logo { width:34px; }
+	#main-grid:has(#tavern-posts) { padding:23px 14px 0; }
+	#tavern-posts { font-size:22px; margin-bottom:10px; gap:5px; }
+	#tavern-posts > a { font-size:15px; }
+	#main-grid .post-card-wrapper { padding: 11px; }
+	#main-grid .post-card-wrapper .post-card-content { padding:14px 6px 6px !important; }
+}
+@media (max-width: 395px) {
+	#navbar .tavern-brand > div { font-size:18px !important; }
+	#navbar .tavern-brand .navbar-logo { width:28px; }
+	html #top-row #navbar-wrapper #navbar > div:first-child { padding-inline:10px; }
+}
+
+/* 顶栏紧凑断点，搜索框获得焦点时给菜单留出空间。 */
+#navbar .tavern-nav .dropdown-container > .btn-plain { white-space:nowrap; }
+#navbar #search-bar { border: 1px solid #613334; border-radius: 4px; background: #351b25; height: 38px; }
+#navbar #search-bar :is(input,svg) { color:#f6d5a7; }
+#navbar #search-bar input::placeholder { color:#cfa887; }
+#navbar #search-bar input:focus { width: 12rem; }
+#main-grid .post-meta-tags .flex-nowrap { flex-wrap:wrap; }
+#main-grid .post-meta-tags { min-width:0; }
+#main-grid :is(#left-sidebar,#right-sidebar) { width:100%; }
+@media (min-width:1024px) and (max-width:1200px) {
+	#navbar .tavern-nav .dropdown-container > .btn-plain {
+		font-size:17px;
+		padding-inline: 9px;
+	}
+	#navbar .tavern-nav .dropdown-container > button.btn-plain { padding-right:25px; }
+	#navbar #search-bar input { width:7rem; }
+	#navbar #search-bar input:focus { width:8rem; }
+	#navbar .tavern-brand > div { font-size:20px !important; gap:6px; }
+}
+@media (max-width: 767px) {
+	#main-grid .list-mode .post-card-wrapper.has-cover {
+		display:grid;
+		grid-template-columns:1fr 36%;
+		grid-template-rows:auto auto auto auto;
+		gap: 8px 12px;
+		padding:16px;
+		min-height:0;
+	}
+	#main-grid .list-mode .post-card-wrapper.has-cover .post-card-content { display: contents; }
+	#main-grid .list-mode .post-card-wrapper.has-cover .post-card-title {
+		font-size: 18px !important;
+		line-height: 1.5 !important;
+		grid-column:1/-1;
+		margin:0 !important;
+	}
+	#main-grid .list-mode .post-card-wrapper.has-cover .post-card-image {
+		position: relative !important;
+		inset:auto !important;
+		width:100% !important;
+		grid-column:2;
+		grid-row:2/4;
+	}
+	#main-grid .list-mode .post-card-image .cover-image-container { position:absolute; inset:0; min-height:0; }
+	#main-grid .list-mode .post-meta-root { margin:0; column-gap:7px; }
+	#main-grid .list-mode .meta-icon { display:none; }
+	#main-grid .list-mode .post-card-wrapper .description {
+		font-size:14px;
+		-webkit-line-clamp:3;
+		line-clamp:3;
+		line-height:1.6;
+	}
+	#main-grid .list-mode .post-card-bottom-tags { grid-column: 1/-1; padding-top:4px; }
+	#main-grid .list-mode .post-card-bottom-tags .tag-item { padding:2px 6px; }
+}
+@media (max-width:355px) {
+	#navbar .tavern-brand > div { gap:4px; font-size:16px !important; }
+	#navbar .tavern-brand .navbar-logo { width:24px; }
+}
+
+#navbar-wrapper #navbar :is(#search-panel,#nav-menu-panel,.dropdown-content) {
+	background:var(--card-bg) !important;
+	color:var(--text-title);
+	border:2px solid var(--tavern-border) !important;
+	box-shadow:0 4px var(--tavern-shadow),inset 0 0 0 2px var(--tavern-light) !important;
+	border-radius:5px;
+}
+#nav-menu-panel .tavern-menu-icon { margin-right:8px; }
+#nav-menu-panel .mobile-menu-item > a,
+#nav-menu-panel .mobile-menu-item > div > button {
+	font-family: var(--tavern-pixel);
+	font-size:18px;
+}
+#navbar #search-panel mark {
+	color: var(--tavern-ink);
+	background: var(--btn-regular-bg);
+}
+#main-grid .widget-title { color: var(--text-title); }
+#main-grid .post-meta-tags, #main-grid .post-meta-tags .flex-nowrap { max-width:100%; }
+#main-grid .post-meta-tags a { white-space:normal; overflow-wrap:anywhere; }
+#main-grid .footer { color:var(--text-muted); }
+/* 手机阅读时把悬浮工具收在最下方，目录固定在右下角。 */
+@media (max-width: 767px) {
+	body:has(.markdown-content) .floating-controls-container {
+		flex-direction: row-reverse;
+		bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+		right: 14px;
+	}
+	body:has(.markdown-content) .floating-controls-container::before {
+		content: "";
+		position: fixed;
+		inset: auto 0 0;
+		height: calc(env(safe-area-inset-bottom, 0px) + 72px);
+		z-index: -1;
+		background: linear-gradient(transparent, var(--page-bg) 95%);
+	}
+	body:has(.markdown-content) .floating-controls-container .floating-btn {
+		border-radius: 5px;
+		border-color: var(--tavern-border);
+		box-shadow: inset 0 2px var(--tavern-light), 0 3px var(--tavern-shadow);
+		width: 42px;
+		height: 42px;
+	}
+	body:has(.markdown-content) #floating-toc-panel {
+		max-height: min(65dvh, 26rem);
+		background: var(--card-bg);
+		border: 1px solid var(--tavern-border);
+		border-radius: 6px;
+	}
+	body:has(.markdown-content) #floating-toc-panel .toc-scroll-container {
+		max-height: min(65dvh - 1.5rem, 24rem);
+		overflow-y: auto;
+	}
+	body:has(.markdown-content) #main-grid .footer {
+		padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+	}
+}
+#wallpaper-wrapper .banner-page-title-text {
+	font-family:var(--tavern-pixel);
+	font-weight:400;
+	color:#ffe9b7;
+	text-shadow:0 3px #ae582e, 0 6px #411424;
+}
+@media (min-width:1024px) {
+	/* 内页保留旅店横幅，同时给标题、目录和正文留空间。 */
+	body.enable-banner:not(:has(tavern-room)) {
+		--banner-height-extend: 0px;
+		--banner-height-home: clamp(400px, 49vh, 550px) !important;
+		--banner-height: var(--banner-height-home) !important;
+	}
+	body.enable-banner:not(:has(tavern-room)) #wallpaper-wrapper {
+		top:0 !important;
+	}
+	#wallpaper-wrapper .banner-post-meta-overlay,
+	#wallpaper-wrapper .banner-page-title-overlay { padding-top:3.5rem; }
+	#wallpaper-wrapper .banner-post-title { text-wrap:balance; font-size:clamp(28px, 2.6vw, 42px); }
+	#wallpaper-wrapper .banner-post-description { text-wrap:pretty; }
+}
+@media (prefers-reduced-motion:reduce) {
+	body #main-grid .onload-animation { animation:none; transform:none; opacity:1; }
+}

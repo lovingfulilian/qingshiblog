@@ -1,0 +1,137 @@
+/* 铜包角共用一幅九宫格边框。装饰层不接收点击，读者仍可选中文字。 */
+#main-grid:has(#tavern-posts) :is(.post-card-wrapper,[data-profile-card],widget-layout.card-base) {
+	position:relative;
+	border:0;
+	border-radius:13px;
+	background:linear-gradient(122deg,var(--tavern-paper),var(--card-bg) 62%);
+	box-shadow:0 5px var(--tavern-shadow);
+}
+#main-grid:has(#tavern-posts) :is(.post-card-wrapper,[data-profile-card],widget-layout.card-base)::before {
+	content:"";
+	position:absolute;
+	inset:0;
+	border:solid transparent 22px;
+	border-image:url("../../assets/images/tavern/brass-frame.svg") 24 stretch;
+	z-index:2;
+	pointer-events:none;
+	opacity:.88;
+	transition:filter .18s;
+}
+#main-grid:has(#tavern-posts) widget-layout.card-base::before { border-width:16px; opacity:.74; }
+#main-grid:has(#tavern-posts) widget-layout.card-base { border-radius:9px; }
+#main-grid:has(#tavern-posts) [data-profile-card] { padding:24px 20px 19px; }
+#main-grid #post-list-container { row-gap:40px; }
+#main-grid #tavern-posts { margin-bottom:28px; }
+#tavern-posts > :is(h2, a) { white-space:nowrap; }
+#main-grid #post-list-container .post-card-wrapper {
+	overflow:visible;
+	background:linear-gradient(125deg, color-mix(in srgb, var(--tavern-paper) 50%,var(--card-bg)), var(--card-bg) 68%);
+}
+#main-grid #post-list-container .post-card-wrapper:is(:hover,:focus-within)::before {
+	opacity:1;
+	filter:brightness(1.28) saturate(1.15);
+}
+#post-list-container .post-card-wrapper.no-cover { padding:0; }
+#main-grid #post-list-container .no-cover .post-card-content {
+	padding:24px 34px 22px !important;
+	width:100%;
+	min-width:0;
+}
+#main-grid #post-list-container .no-cover .post-card-title {
+	padding-right:40px;
+	font-size:clamp(20px, 1.58vw, 23px) !important;
+	line-height:1.45 !important;
+	margin:0 0 9px !important;
+	overflow-wrap:anywhere;
+}
+#main-grid #post-list-container .post-card-title::before { display:none !important; }
+#main-grid #post-list-container .post-card-wrapper .description {
+	font-size:15px !important;
+	line-height:1.78 !important;
+	overflow-wrap:anywhere;
+	padding:0;
+}
+#post-list-container .post-meta-root.card-header-meta {
+	color:var(--text-muted);
+	gap:6px 20px !important;
+	margin-bottom:10px !important;
+}
+#post-list-container .card-header-meta :is(a,span).text-50 { color:inherit; font-size:14px; }
+#post-list-container .card-header-meta .meta-icon {
+	background:none;
+	color:var(--accent-gold);
+	width:auto;
+	height:auto;
+	margin-right:7px;
+}
+#post-list-container .card-header-meta .meta-icon svg { font-size:16px; }
+#post-list-container .no-cover .post-card-bottom-tags { padding-right:42px; }
+#main-grid .post-card-enter-btn {
+	display:grid;
+	place-items:center;
+	position:absolute;
+	right:24px;
+	bottom:13px;
+	width:44px;
+	height:44px;
+	color:var(--accent-gold);
+}
+.post-card-enter-btn svg { transition:transform .24s steps(3); }
+.post-card-wrapper:is(:hover,:focus-within) .post-card-enter-btn svg { transform:translateX(4px); }
+.post-ribbon {
+	--ribbon-edge:var(--tavern-border);
+	--ribbon-cloth:var(--btn-regular-bg);
+	position:absolute;
+	right:24px;
+	top:0;
+	width:44px;
+	height:48px;
+	z-index:3;
+	color:var(--text-muted);
+	cursor:pointer;
+	filter:drop-shadow(0 3px var(--tavern-shadow));
+}
+.post-ribbon svg { margin:auto; align-self:start; transition: transform .18s steps(3); }
+.post-ribbon:not([hidden]) { display:grid; }
+.post-ribbon:is(:hover,:focus-visible,[aria-pressed=true]) {
+	--ribbon-edge:#de8546;
+	--ribbon-cloth:#ac293b;
+	color:#ffe288;
+}
+.post-ribbon[aria-pressed=true] svg { transform:translateY(3px); }
+#post-list-container .has-cover.cover-left .post-card-title { padding-right:42px; }
+#post-list-container .has-cover.cover-right .post-ribbon { left:24px; right:auto; }
+#post-list-container .has-cover.cover-right .post-card-title { padding-left:42px; }
+
+@media (max-width:767px) {
+	#main-grid #post-list-container { row-gap:32px; }
+	#main-grid #tavern-posts { margin-bottom:22px; }
+	#main-grid #post-list-container .no-cover .post-card-content { padding:19px 20px 18px !important; }
+	#main-grid #post-list-container .no-cover .post-card-title { font-size:18px !important; margin-bottom:8px !important; }
+	#main-grid #post-list-container .post-card-wrapper .description { font-size:14px !important; line-height:1.65 !important; }
+	#post-list-container .no-cover .post-meta-root.card-header-meta {
+		width:auto !important;
+		transform:none !important;
+		gap:4px 10px !important;
+		margin-bottom:8px !important;
+	}
+	#post-list-container .no-cover .card-header-meta :is(a,span).text-50 { font-size:12px; }
+	#main-grid .post-card-enter-btn { right:10px; bottom:8px; }
+	.post-ribbon { right:12px; }
+	.post-ribbon svg { width:24px; height:34px; }
+	#main-grid:has(#tavern-posts) .post-card-wrapper::before { border-width:17px; }
+}
+@media (min-width:768px) {
+	#main-grid #post-list-container.grid-mode .post-card-content { padding:21px !important; }
+	#main-grid #post-list-container.grid-mode .post-card-title { font-size:19px !important; }
+	#post-list-container.grid-mode .post-ribbon { right:13px; }
+}
+@media (max-width:370px) {
+	#main-grid #tavern-posts:has(tavern-bookmarks:not([hidden])) { font-size:19px; gap:4px; }
+	#tavern-posts:has(tavern-bookmarks:not([hidden])) > span { visibility:hidden; margin:0; }
+	#tavern-posts:has(tavern-bookmarks:not([hidden])) > svg { width:24px; }
+	#tavern-posts:has(tavern-bookmarks:not([hidden])) > a b { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+	.post-card-wrapper:is(:hover,:focus-within) .post-card-enter-btn svg { transform:none; }
+}

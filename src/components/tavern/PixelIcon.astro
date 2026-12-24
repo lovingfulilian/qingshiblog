@@ -1,0 +1,200 @@
+---
+// 每个字符对应一格，点号留空。所有图标均为 16 格。
+const colors: Record<string, string> = {
+	K: "#1b0c19",
+	D: "#321827",
+	B: "#70302a",
+	T: "#af5530",
+	O: "#ed862c",
+	G: "#ffc34a",
+	Y: "#ffe492",
+	W: "#fff8df",
+	R: "#ae2338",
+	F: "#f24d48",
+	P: "#ff9383",
+	L: "#7292a2",
+	I: "#badde1",
+	V: "#175956",
+	E: "#20ab82",
+	M: "#91f6bd",
+};
+
+const sprites = {
+	book: [
+		"................",
+		"..KKKK....KKKK..",
+		".KWWWWK..KWWWYK.",
+		".KYYYYWKKWYYYYK.",
+		"KKYOOYYOYYGOOYKK",
+		"KRYYYYYOGYYYYYRK",
+		"KRYOOOYOGYOOOYRK",
+		"KRYYYYYOGYYYYYRK",
+		"KRYOOYYOGYOOYYRK",
+		"KRYYYYYOGYYYYYRK",
+		"KRGGGGYOGYGGGGRK",
+		"KRBBBBGTTGBBBBRK",
+		"KFFFFFBBBBFFFFFK",
+		".KKKKKRRFKKKKKK.",
+		"......KKK.......",
+		"................",
+	],
+	camera: [
+		"................",
+		".....KKKKKK.....",
+		".KKK.KYGGGK.....",
+		".KFKKGYYGGKKKKK.",
+		"KYGGGGGGGGGGGGOK",
+		"KWYKGGKKKKGDKDOK",
+		"KOOOGKYYYYKOOTTK",
+		"KBBBKYLLLLYKBBBK",
+		"KDDDKGLWWILKDDDK",
+		"KDBDKGLIYDLKDBDK",
+		"KDDDKOLDDILKDDDK",
+		"KBBBDKOOOOKDBBBK",
+		"KGGOOOKKKKOOOOTK",
+		".KKKKKKKKKKKKKK.",
+		"................",
+		"................",
+	],
+	scroll: [
+		".....KKKKKKKKK..",
+		"....KWYYYYYYGGK.",
+		"....KGGGGGGGGTK.",
+		"....KWYYYYGKBKK.",
+		"....KYTTTYGK....",
+		"...KWYYYYGGK....",
+		"...KYTTTTGK.....",
+		"...KYYYYGGK.....",
+		"..KWYTTYGKKK....",
+		"..KYYYYGKRFRK...",
+		".KKKKKKKRFGRK...",
+		"KWYYYYYGKRRRK...",
+		"KGOGGGGGKFRFK...",
+		".KKKKKKKKRKRK...",
+		"........KK.KK...",
+		"................",
+	],
+	chat: [
+		"................",
+		"...KKKKKKKKKK...",
+		".KKYYYYYYYYYYKK.",
+		".KWWWWWWWWWWYYK.",
+		"KYYYYYYYYYYYYYGK",
+		"KYYYYYYYYYYYYYGK",
+		"KYYDDYYDDYYDDYGK",
+		"KYYDDYYDDYYDDYGK",
+		"KYYYYYYYYYYYYYGK",
+		".KYYYYYYYYYYYGK.",
+		".KKGGYYYGGGGGKK.",
+		"...KKYYGKKKKK...",
+		"....KYGK........",
+		"...KGGK.........",
+		"...KKK..........",
+		"................",
+	],
+	heart: [
+		"................",
+		"................",
+		"..KKKK....KKKK..",
+		".KPPFFK..KPFFFK.",
+		"KPWFFFFKKPFFFFRK",
+		"KPWPFFFFFFFFFFRK",
+		"KPFFFFFFFFFFFRRK",
+		"KRFFFFFFFFFFFRBK",
+		".KRFFFFFFFFRRBK.",
+		"..KRFFFFFFRRBK..",
+		"...KRFFFFRRBK...",
+		"....KRFFRRBK....",
+		".....KRRRBK.....",
+		"......KBBK......",
+		".......KK.......",
+		"................",
+	],
+	potion: [
+		".....KKKKKK.....",
+		".....KYGOTK.....",
+		"....KWWIIILK....",
+		".....KLDILK.....",
+		".....KWDILK.....",
+		"....KWIIDDLK....",
+		"...KWIDDDDILK...",
+		"..KWIDDDMMEDLK..",
+		".KWIIMMMEEEMILK.",
+		".KIWMMEEEEEEVLK.",
+		".KLWMEEEMMEEVLK.",
+		".KLMEEEMEEEVVLK.",
+		"..KIMEEEEEVVLK..",
+		"...KILVVVVLLK...",
+		"....KKKKKKKK....",
+		"................",
+	],
+	quill: [
+		"............KKKK",
+		".........KKKWWYK",
+		".......KKWWWWYGK",
+		"......KWWWYYGYGK",
+		".....KWWWYYGYGKK",
+		".....KYWYYGYYK..",
+		"....KYYWYGYYGKK.",
+		".....KWYGYYKK...",
+		"...KYYYGYYGGK...",
+		"...KYYGYYKKK....",
+		"...KYGKKK.......",
+		"..KOGK..........",
+		".KOGK...........",
+		".KGK............",
+		"KKK.............",
+		"................",
+	],
+	lantern: [
+		"......KKKK......",
+		".....KGTTGK.....",
+		".....KO..OK.....",
+		"....KKGGGGKK....",
+		"...KTOYYGGOTK...",
+		"..KBGGGGGGOTBK..",
+		"..KKBBBBBBBBKK..",
+		"...KTOGYYGOTK...",
+		"...KBGYWWYGBK...",
+		"...KBGYWWYGBK...",
+		"...KBOGYYGOBK...",
+		"...KTOOGGOOTK...",
+		"..KKBBBBBBBBKK..",
+		"..KTYGGGGGGOTK..",
+		"...KKKOTTOKKK...",
+		"......KKKK......",
+	],
+};
+
+interface Props {
+	name: keyof typeof sprites;
+	size?: number;
+	class?: string;
+}
+
+const { name, size = 24, class: className } = Astro.props;
+const rows = sprites[name];
+const paths: Record<string, string> = {};
+
+// 将同色的连续像素合并成横线，每个颜色只输出一条路径。
+for (const [y, row] of rows.entries()) {
+	for (const run of row.matchAll(/([A-Z])\1*/g)) {
+		const color = run[1];
+		paths[color] ??= "";
+		paths[color] += `M${run.index} ${y}h${run[0].length}v1H${run.index}Z`;
+	}
+}
+---
+
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	class={className}
+	width={size}
+	height={size}
+	viewBox={`0 0 ${rows.length} ${rows.length}`}
+	shape-rendering="crispEdges"
+	aria-hidden="true"
+	focusable="false"
+>
+	{Object.entries(paths).map(([color, path]) => <path fill={colors[color]} d={path} />)}
+</svg>

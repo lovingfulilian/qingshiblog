@@ -1,0 +1,24 @@
+name: 页面问题
+description: 反馈打不开的页面、错位的排版或失效的功能
+title: "[页面] "
+labels: ["bug"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: 页面地址
+      placeholder: https://ciquqingshi.cn/
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 遇到了什么问题？
+      description: 请写下操作步骤、实际结果和预期结果。附图前请遮住个人信息。
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: 设备和浏览器
+      placeholder: macOS，Safari

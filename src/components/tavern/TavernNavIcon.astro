@@ -1,0 +1,28 @@
+---
+import { Icon } from "astro-icon/components";
+import type { NavBarLink } from "@/types/config";
+import PixelIcon from "./PixelIcon.astro";
+
+interface Props {
+	link: NavBarLink;
+}
+
+const { link } = Astro.props;
+const menuArt = {
+	"material-symbols:home": "lantern",
+	"material-symbols:article": "book",
+	"material-symbols:group": "chat",
+	"material-symbols:person": "potion",
+	"material-symbols:info": "scroll",
+} as const;
+const sprite =
+	link.url === "/about/"
+		? "scroll"
+		: link.icon && Object.hasOwn(menuArt, link.icon)
+			? menuArt[link.icon as keyof typeof menuArt]
+			: null;
+---
+{sprite
+	? <PixelIcon name={sprite} size={22} class="tavern-menu-icon" />
+	: link.icon && <Icon is:inline name={link.icon} class="text-[1.1rem] mr-1.5 navbar-icon" />
+}

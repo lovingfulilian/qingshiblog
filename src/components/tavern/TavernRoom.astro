@@ -1,0 +1,134 @@
+---
+import "./room.css";
+import { siteConfig } from "@/config";
+import { asides, greetings } from "@/config/tavernConfig";
+import { getSortedPostsList } from "@/utils/content-utils";
+import { getPostUrlBySlug } from "@/utils/url-utils";
+import PixelIcon from "./PixelIcon.astro";
+
+const destinations = (await getSortedPostsList())
+	.filter(({ data }) => !data.draft && !data.hidden && !data.password)
+	.map(({ id }) => getPostUrlBySlug(id));
+const lineCount = asides.flat().length;
+---
+
+<tavern-room data-quiet aria-label="红炉旅店" role="region" data-pagefind-ignore>
+	<div class="tavern-whispers" style={`--total:${lineCount}`} aria-hidden="true">
+		{asides.map((lines, lane) => (
+			<div style={`--count:${lines.length}`}>
+				{lines.map((line, i) => (
+					<span style={`--i:${i};--order:${i + (lane ? asides[0].length : 0)}`}>{line}</span>
+				))}
+			</div>
+		))}
+	</div>
+
+	<div class="tavern-sign">
+		<div class="life" aria-hidden="true">
+			<PixelIcon name="heart" /><PixelIcon name="heart" /><PixelIcon name="heart" />
+		</div>
+		<h1>{siteConfig.title}</h1>
+		<div class="tavern-actions">
+			<a href="#tavern-posts" data-no-swup>
+				<PixelIcon name="book" size={28} />翻阅文章
+			</a>
+			<button type="button" aria-controls="tavern-album" aria-haspopup="dialog">
+				<PixelIcon name="camera" size={28} />旅店相簿
+			</button>
+		</div>
+	</div>
+
+	<div class="room-details">
+		<i class="firelight" aria-hidden="true"></i>
+		<i class="sconce" aria-hidden="true"></i>
+		<div class="blinks" aria-hidden="true"><i></i><i></i></div>
+		<div class="steam" aria-hidden="true"><i></i><i></i></div>
+		<div class="embers" aria-hidden="true">
+			{Array.from({ length: 10 }, (_, i) => <i style={`--drift:${(i % 3 - 1) * 15}px;left:${i * 9}%;animation-delay:-${i * 1.37}s`}></i>)}
+		</div>
+		{destinations.length > 0 && (
+			<a class="oak-door" href={destinations[0]} data-posts={JSON.stringify(destinations)} aria-label="推开木门，随机读一篇文章">
+				<i class="glint"></i><span>随机读一篇</span>
+			</a>
+		)}
+		<button type="button" class="wall-prints" aria-label="查看墙上的照片" aria-controls="tavern-album" aria-haspopup="dialog">
+			<i class="glint"></i>
+		</button>
+		<button type="button" class="innkeeper" aria-label="摸摸小晴，听它说话">
+			<span class="cat-talk" aria-live="polite">{greetings[0].text}</span>
+			<i class="cat-pat"><PixelIcon name="heart" size={24}/></i>
+		</button>
+	</div>
+
+	<button type="button" class="whisper-switch" aria-label="旅店弹幕" aria-pressed="false" title="开关旅店弹幕">
+		<PixelIcon name="chat" size={20}/>弹幕<span class="switch-track" aria-hidden="true"></span>
+	</button>
+	<div class="rail" aria-hidden="true"><span></span></div>
+</tavern-room>
+
+<script>
+	import { greetings } from "@/config/tavernConfig";
+
+	class TavernRoom extends HTMLElement {
+		private controller?: AbortController;
+
+		connectedCallback() {
+			this.controller?.abort();
+			this.controller = new AbortController();
+			const { signal } = this.controller;
+			const toggle = this.querySelector<HTMLButtonElement>(".whisper-switch")!;
+			const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+			const update = (on: boolean) => {
+				toggle.setAttribute("aria-pressed", String(on));
+				this.toggleAttribute("data-quiet", !on);
+			};
+			let choice: string | null = null;
+			try { choice = localStorage.getItem("tavern-whispers"); } catch { /* 隐私模式使用当前页面设置 */ }
+			update(!motion.matches && choice !== "off");
+			motion.addEventListener("change", () => update(!motion.matches && choice !== "off"), { signal });
+			toggle.addEventListener("click", () => {
+				const on = this.hasAttribute("data-quiet");
+				update(on);
+				choice = on ? "on" : "off";
+				try { localStorage.setItem("tavern-whispers", choice); } catch { /* 本次切换仍然有效 */ }
+			}, { signal });
+
+			// 在渲染时选定去向，使新标签打开和键盘导航也能工作。
+			const door = this.querySelector<HTMLAnchorElement>(".oak-door");
+			if (door?.dataset.posts) {
+				const posts: string[] = JSON.parse(door.dataset.posts);
+				door.href = posts[Math.floor(Math.random() * posts.length)];
+			}
+			const talk = this.querySelector<HTMLElement>(".cat-talk")!;
+			const heart = this.querySelector<HTMLElement>(".cat-pat")!;
+			let next = 1;
+			this.querySelector(".innkeeper")!.addEventListener("click", () => {
+				const lines = door?.offsetWidth ? greetings : greetings.filter(line => !line.needsDoor);
+				talk.textContent = lines[next++ % lines.length].text;
+				if (motion.matches) return;
+				heart.getAnimations().forEach(animation => animation.cancel());
+				heart.animate([
+					{ transform: "translateY(0)", opacity: 1 },
+					{ transform: "translateY(-42px)", opacity: 0 },
+				], { duration: 760, easing: "steps(10)" });
+			}, { signal });
+
+			this.querySelectorAll('[aria-controls="tavern-album"]').forEach(button => {
+				button.addEventListener("click", () => {
+					document.querySelector<HTMLDialogElement>("#tavern-album")?.showModal();
+				}, { signal });
+			});
+
+			const observer = new IntersectionObserver(([entry]) => {
+				this.toggleAttribute("data-away", !entry.isIntersecting);
+			});
+			observer.observe(this);
+			signal.addEventListener("abort", () => observer.disconnect());
+		}
+
+		disconnectedCallback() {
+			this.controller?.abort();
+		}
+	}
+	if (!customElements.get("tavern-room")) customElements.define("tavern-room", TavernRoom);
+</script>

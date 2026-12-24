@@ -1,0 +1,50 @@
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	width="48"
+	height="32"
+	viewBox="0 0 24 16"
+	shape-rendering="crispEdges"
+	aria-hidden="true"
+	focusable="false"
+	fill="#271329"
+>
+	<!-- 触角根部藏在头后，收缩时不会悬空。 -->
+	<g class="feelers">
+		<path d="M15 1h2v1h1v3h1v3h-3V5h-1V4h-1V2h1zM21 0h2v1h1v2h-1v1h-1v3h-3V4h1V1h1z" />
+		<path fill="#a8cc68" d="M15 2h2v2h-2zM16 4h1v1h1v2h-1V5h-1zM21 1h2v2h-2zM21 3h1v1h-1v3h-1V4h1z" />
+		<path fill="#fff6b7" d="M15 2h1v1h-1zM21 1h1v1h-1z" />
+	</g>
+	<!-- 脚掌始终贴住最下面一行像素。 -->
+	<path d="M0 12h4v-1h9V8h2V6h2V5h4v1h1v1h1v1h1v4h-1v2h-2v1h-2v1H3v-1H1v-1H0z" />
+	<path fill="#739953" d="M1 13h4v-1h8v-1h2V8h1V7h1V6h4v1h1v1h1v4h-1v1h-2v1h-2v1H3v-1H1z" />
+	<path fill="#a8cc68" d="M17 5h1v1h-1zM20 5h1v1h-1z" />
+	<path fill="#b4d36d" d="M5 13h10V9h1V7h1V6h4v1h1v1h1v4h-2v1h-2v1H5z" />
+	<path fill="#e0ed90" d="M17 6h4v1h-4zM16 7h1v2h-1zM18 12h4v1h-4zM14 13h5v1h-5z" />
+	<path class="foot" fill="#b4d36d" d="M3 14h3v1H3zM9 14h3v1H9zM15 14h2v1h-2z" />
+	<path d="M17 9h1v2h-1zM21 9h1v2h-1zM19 11h1v1h-1z" />
+	<path fill="#f48a66" d="M16 11h2v1h-2zM21 11h2v1h-2z" />
+	<!-- 铜色螺旋壳。 -->
+	<path d="M6 1h5v1h2v1h1v2h1v6h-1v1h-2v1H5v-1H3v-2H2V5h1V3h1V2h2z" />
+	<path fill="#ae4829" d="M6 2h5v1h2v2h1v6h-2v1H5v-1H4v-1H3V5h1V3h2z" />
+	<path fill="#f19136" d="M6 2h5v1h2v2h1v4h-1v1h-2v1H6v-1H4V8H3V5h1V3h2z" />
+	<path fill="#ffcb5c" d="M6 2h5v1h1v1H7v1H5v2H4v1H3V5h1V3h2zM8 5h2v1h1v3H8V8H7V6h1z" />
+	<path fill="#81312c" d="M7 4h4v1h1v1h1v5h-1V7h-1V6h-1V5H7v1H6v3h1v1h2V8H8V7h2v4H7v-1H6V9H5V6h1V5h1z" />
+	<path fill="#fff3be" d="M6 3h2v1H6zM4 5h1v1H4z" />
+</svg>
+
+<style>
+	svg { display: block; }
+	@media (prefers-reduced-motion: no-preference) {
+		.feelers { animation: peek 4.8s steps(1) infinite; }
+		.foot { animation: crawl 1.2s steps(1) infinite; }
+	}
+	@keyframes peek {
+		0%, 46%, 87% { transform: translateY(0); }
+		38%, 83% { transform: translateY(1px); }
+	}
+	@keyframes crawl {
+		0%, 100% { transform: translateX(0); }
+		33% { transform: translateX(1px); }
+		66% { transform: translateX(0); }
+	}
+</style>

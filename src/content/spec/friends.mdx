@@ -1,0 +1,58 @@
+---
+title: "友情链接"
+description: "友情链接与本站信息"
+---
+
+import { profileConfig, siteConfig } from "@/config";
+
+export const site = {
+  name: siteConfig.title,
+  desc: siteConfig.description || profileConfig.bio,
+  url: siteConfig.site_url,
+  avatar: new URL(profileConfig.avatar, siteConfig.site_url).href,
+};
+
+export const copyText = `
+  const manualCopy = () => window.prompt('请手动复制', this.dataset.copy);
+  if (!navigator.clipboard) return manualCopy();
+  navigator.clipboard.writeText(this.dataset.copy).then(() => {
+    const [copy, done] = this.querySelectorAll('svg');
+    copy.classList.add('hidden');
+    done.classList.remove('hidden');
+    setTimeout(() => {
+      copy.classList.remove('hidden');
+      done.classList.add('hidden');
+    }, 1500);
+  }).catch(manualCopy);
+`;
+
+<section class="not-prose" aria-label="本站信息">
+  <div class="flex items-center gap-4 mb-5">
+    <picture class="shrink-0">
+      {profileConfig.avatarStill && (
+        <source media="(prefers-reduced-motion: reduce)" srcset={profileConfig.avatarStill} />
+      )}
+      <img src={profileConfig.avatar} alt="" width="48" height="48" class="rounded-xl" />
+    </picture>
+    <h3 class="text-lg font-bold">本站信息</h3>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+    {[
+      { label: "站点名称", value: site.name },
+      { label: "站点描述", value: site.desc },
+      { label: "站点链接", value: site.url },
+      { label: "头像链接", value: site.avatar },
+    ].map((item) => (
+      <div class="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-black/5 dark:bg-white/5 px-3 py-2">
+        <div class="min-w-0">
+          <p class="text-xs text-(--primary) mb-1">{item.label}</p>
+          <p class="text-sm [overflow-wrap:anywhere]">{item.value}</p>
+        </div>
+        <button type="button" aria-label={`复制${item.label}`} data-copy={item.value} onclick={copyText} class="shrink-0 w-9 h-9 flex items-center justify-center rounded-md bg-black/10 dark:bg-white/10 text-(--btn-content) hover:opacity-80 transition-opacity cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <svg class="w-4 h-4 hidden text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </button>
+      </div>
+    ))}
+  </div>
+</section>

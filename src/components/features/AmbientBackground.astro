@@ -1,0 +1,458 @@
+---
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { backgroundWallpaper } from "@/config";
+
+const config = backgroundWallpaper.content;
+const enabled = config?.enable === true;
+
+const imageFiles = import.meta.glob<ImageMetadata>(
+	"../../assets/**/*.{png,jpg,jpeg,webp,avif}",
+	{ import: "default" },
+);
+
+const loadImage = async (src?: string) => {
+	if (!src) return null;
+	const loader = imageFiles[`../../${src}`];
+	if (!loader) {
+		console.warn(`[AmbientBackground] 找不到正文背景图片：${src}`);
+		return null;
+	}
+	return loader();
+};
+
+const desktopImage = enabled ? await loadImage(config?.desktop) : null;
+const mobileImage = enabled
+	? await loadImage(config?.mobile ?? config?.desktop)
+	: null;
+
+const desktopOptimized = desktopImage
+	? await getImage({ src: desktopImage, format: "webp", quality: 84 })
+	: null;
+const mobileOptimized = mobileImage
+	? await getImage({ src: mobileImage, format: "webp", quality: 82 })
+	: null;
+
+const opacity = config?.opacity ?? 0.84;
+const dimOpacity = config?.dimOpacity ?? 0.48;
+const desktopPosition = config?.desktopPosition ?? "center center";
+const mobilePosition = config?.mobilePosition ?? "center top";
+---
+
+{enabled && desktopOptimized && (
+	<div
+		id="ambient-background"
+		aria-hidden="true"
+		style={`--ambient-image-opacity: ${opacity}; --ambient-dim-opacity: ${dimOpacity}; --ambient-desktop-position: ${desktopPosition}; --ambient-mobile-position: ${mobilePosition};`}
+	>
+		<picture class="ambient-picture">
+			{mobileOptimized && (
+				<source media="(max-width: 767px)" srcset={mobileOptimized.src} />
+			)}
+			<img
+				class="ambient-image"
+				src={desktopOptimized.src}
+				alt=""
+				loading="eager"
+				decoding="async"
+				fetchpriority="low"
+			/>
+		</picture>
+		<div class="ambient-shade"></div>
+		<canvas id="ambient-particles"></canvas>
+	</div>
+)}
+
+<style>
+	#ambient-background {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		overflow: hidden;
+		isolation: isolate;
+		background: #0b1220;
+	}
+
+	.ambient-picture,
+	.ambient-image,
+	.ambient-shade,
+	#ambient-particles {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.ambient-picture {
+		z-index: 0;
+	}
+
+	.ambient-image {
+		object-fit: cover;
+		object-position: var(--ambient-desktop-position);
+		opacity: var(--ambient-image-opacity);
+		filter: brightness(1.04) saturate(0.96) contrast(1.02);
+	}
+
+	.ambient-shade {
+		z-index: 1;
+		background:
+			linear-gradient(
+				180deg,
+					rgb(7 12 24 / calc(var(--ambient-dim-opacity) + 0.04)) 0%,
+					rgb(8 14 27 / var(--ambient-dim-opacity)) 38%,
+					rgb(6 11 22 / calc(var(--ambient-dim-opacity) + 0.16)) 100%
+			),
+			radial-gradient(circle at 50% 42%, rgb(143 175 200 / 0.12), transparent 60%);
+	}
+
+	#ambient-particles {
+		z-index: 2;
+	}
+
+	:global(html:not(.dark)) #ambient-background {
+		background: #e8edf2;
+	}
+
+	:global(html:not(.dark)) .ambient-image {
+		opacity: 0.18;
+		filter: saturate(0.55) brightness(1.15);
+	}
+
+	:global(html:not(.dark)) .ambient-shade {
+		background: rgb(242 245 248 / 0.78);
+	}
+
+	@media (max-width: 767px) {
+		.ambient-image {
+			object-position: var(--ambient-mobile-position);
+		}
+	}
+</style>
+
+<script>
+	import { ambientParticleConfig } from "@/config/effectsConfig";
+
+	type Particle = {
+		x: number;
+		y: number;
+		radius: number;
+		baseAlpha: number;
+		phase: number;
+		twinkleSpeed: number;
+		vx: number;
+		vy: number;
+		sparkle: boolean;
+		rgb: [number, number, number];
+	};
+
+	type Meteor = {
+		startX: number;
+		startY: number;
+		distanceX: number;
+		distanceY: number;
+		startTime: number;
+		duration: number;
+		length: number;
+		alpha: number;
+		lineWidth: number;
+		rgb: [number, number, number];
+	};
+
+	type AmbientWindow = Window & {
+		__ambientBackgroundCleanup?: () => void;
+	};
+
+	const root = document.getElementById("ambient-background");
+	const canvas = document.getElementById(
+		"ambient-particles",
+	) as HTMLCanvasElement | null;
+
+	if (
+		ambientParticleConfig.enable &&
+		root &&
+		canvas &&
+		root.dataset.particlesInitialized !== "true"
+	) {
+		const ambientWindow = window as AmbientWindow;
+		ambientWindow.__ambientBackgroundCleanup?.();
+		root.dataset.particlesInitialized = "true";
+		const context = canvas.getContext("2d", { alpha: true });
+
+		if (context) {
+			const controller = new AbortController();
+			const reducedMotion = window.matchMedia(
+				"(prefers-reduced-motion: reduce)",
+			);
+			let particles: Particle[] = [];
+			let meteors: Meteor[] = [];
+			let animationId = 0;
+			let resizeId = 0;
+			let previousTime = 0;
+			let width = window.innerWidth;
+			let height = window.innerHeight;
+			let isMobile = width < 768;
+			let nextMeteorAt = performance.now() + 2400;
+
+			const randomBetween = (min: number, max: number) =>
+				min + Math.random() * (max - min);
+
+			const hexToRgb = (hex: string): [number, number, number] => {
+				const normalized = hex.replace("#", "");
+				const value = Number.parseInt(normalized, 16);
+				return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+			};
+
+			const moonlightRgb = hexToRgb(
+				ambientParticleConfig.colors.moonlight,
+			);
+			const goldRgb = hexToRgb(ambientParticleConfig.colors.gold);
+
+			const createParticle = (): Particle => {
+				const depthRoll = Math.random();
+				const depthScale =
+					depthRoll < 0.64 ? 0.62 : depthRoll > 0.92 ? 1.15 : 0.86;
+				const speed = randomBetween(
+					ambientParticleConfig.speed.min,
+					ambientParticleConfig.speed.max,
+				) * depthScale;
+				const angle = randomBetween(-Math.PI * 0.9, -Math.PI * 0.1);
+				return {
+					x: Math.random() * width,
+					y: Math.random() * height,
+					radius: randomBetween(
+						ambientParticleConfig.size.min,
+						ambientParticleConfig.size.max,
+					) * depthScale,
+					baseAlpha: randomBetween(
+						ambientParticleConfig.opacity.min,
+						ambientParticleConfig.opacity.max,
+					) * (depthScale < 0.7 ? 0.68 : 1),
+					phase: Math.random() * Math.PI * 2,
+					twinkleSpeed: randomBetween(0.00045, 0.00135),
+					vx: Math.cos(angle) * speed,
+					vy: Math.sin(angle) * speed,
+					sparkle: depthRoll > 0.96,
+					rgb:
+						Math.random() < ambientParticleConfig.colors.goldRatio
+							? goldRgb
+							: moonlightRgb,
+				};
+			};
+
+			const syncParticleCount = () => {
+				const desired =
+					width < 768
+						? ambientParticleConfig.count.mobile
+						: ambientParticleConfig.count.desktop;
+				while (particles.length < desired) particles.push(createParticle());
+				if (particles.length > desired) particles.length = desired;
+			};
+
+			const resizeCanvas = () => {
+				width = window.innerWidth;
+				height = window.innerHeight;
+				isMobile = width < 768;
+				const dpr = Math.min(
+					window.devicePixelRatio || 1,
+					ambientParticleConfig.dprLimit,
+				);
+				canvas.width = Math.round(width * dpr);
+				canvas.height = Math.round(height * dpr);
+				canvas.style.width = `${width}px`;
+				canvas.style.height = `${height}px`;
+				context.setTransform(dpr, 0, 0, dpr, 0, 0);
+				syncParticleCount();
+			};
+
+			const scheduleNextMeteor = (time: number) => {
+				const interval = randomBetween(
+					ambientParticleConfig.meteors.interval.min,
+					ambientParticleConfig.meteors.interval.max,
+				) * (isMobile ? 1.75 : 1);
+				nextMeteorAt = time + interval;
+			};
+
+			const createMeteor = (time: number): Meteor => {
+				const travel = Math.min(width, 1600) * randomBetween(0.45, 0.76);
+				return {
+					startX: randomBetween(width * 0.38, width * 1.18),
+					startY: randomBetween(-height * 0.12, height * 0.98),
+					distanceX: -travel,
+					distanceY: travel * randomBetween(0.38, 0.52),
+					startTime: time,
+					duration: randomBetween(
+						ambientParticleConfig.meteors.duration.min,
+						ambientParticleConfig.meteors.duration.max,
+					) * (isMobile ? 1.15 : 1),
+					length: randomBetween(
+						ambientParticleConfig.meteors.length.min,
+						ambientParticleConfig.meteors.length.max,
+					) * (isMobile ? 0.62 : 1),
+					alpha: ambientParticleConfig.meteors.opacity * randomBetween(0.78, 1),
+					lineWidth: randomBetween(0.55, 1.05),
+					rgb: Math.random() < 0.18 ? goldRgb : moonlightRgb,
+				};
+			};
+
+			const drawMeteors = (time: number, update: boolean) => {
+				const enabled =
+					ambientParticleConfig.meteors.enable &&
+					(!isMobile || ambientParticleConfig.meteors.mobileEnable) &&
+					!reducedMotion.matches;
+
+				if (update && enabled && time >= nextMeteorAt) {
+					const limit = isMobile
+						? ambientParticleConfig.meteors.maxActive.mobile
+						: ambientParticleConfig.meteors.maxActive.desktop;
+					const burst = Math.floor(
+						randomBetween(
+							ambientParticleConfig.meteors.burst.min,
+							ambientParticleConfig.meteors.burst.max + 1,
+						),
+					);
+					for (let index = 0; index < burst && meteors.length < limit; index++) {
+						meteors.push(createMeteor(time - index * 110));
+					}
+					scheduleNextMeteor(time);
+				}
+
+				meteors = meteors.filter((meteor) => {
+					const progress = (time - meteor.startTime) / meteor.duration;
+					if (progress < 0 || progress > 1) return false;
+
+					const eased = 1 - (1 - progress) ** 2;
+					const x = meteor.startX + meteor.distanceX * eased;
+					const y = meteor.startY + meteor.distanceY * eased;
+					const magnitude = Math.hypot(meteor.distanceX, meteor.distanceY);
+					const unitX = meteor.distanceX / magnitude;
+					const unitY = meteor.distanceY / magnitude;
+					const tailX = x - unitX * meteor.length;
+					const tailY = y - unitY * meteor.length;
+					const fade = Math.sin(Math.PI * progress) ** 0.52;
+					const [red, green, blue] = meteor.rgb;
+					const trail = context.createLinearGradient(tailX, tailY, x, y);
+					trail.addColorStop(0, `rgba(${red}, ${green}, ${blue}, 0)`);
+					trail.addColorStop(0.78, `rgba(${red}, ${green}, ${blue}, ${meteor.alpha * fade * 0.32})`);
+					trail.addColorStop(1, `rgba(238, 247, 255, ${meteor.alpha * fade})`);
+					context.beginPath();
+					context.moveTo(tailX, tailY);
+					context.lineTo(x, y);
+					context.strokeStyle = trail;
+					context.lineWidth = meteor.lineWidth;
+					context.lineCap = "round";
+					context.stroke();
+					return true;
+				});
+			};
+
+			const draw = (time: number, update: boolean) => {
+				context.clearRect(0, 0, width, height);
+				context.globalCompositeOperation = "screen";
+				const elapsed = previousTime ? Math.min((time - previousTime) / 16.67, 2) : 1;
+
+				for (const particle of particles) {
+					if (update) {
+						particle.x += particle.vx * elapsed;
+						particle.y += particle.vy * elapsed;
+						if (particle.x < -4) particle.x = width + 4;
+						if (particle.x > width + 4) particle.x = -4;
+						if (particle.y < -4) particle.y = height + 4;
+						if (particle.y > height + 4) particle.y = -4;
+					}
+
+					const pulse = reducedMotion.matches
+						? 0.8
+						: 0.7 + Math.sin(time * particle.twinkleSpeed + particle.phase) * 0.3;
+					const alpha = particle.baseAlpha * pulse;
+					const [red, green, blue] = particle.rgb;
+
+					context.beginPath();
+					context.arc(
+						particle.x,
+						particle.y,
+						particle.radius * ambientParticleConfig.glow.radius,
+						0,
+						Math.PI * 2,
+					);
+					context.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha * ambientParticleConfig.glow.opacity})`;
+					context.fill();
+
+					context.beginPath();
+					context.arc(
+						particle.x,
+						particle.y,
+						particle.radius,
+						0,
+						Math.PI * 2,
+					);
+					context.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+					context.fill();
+
+					if (particle.sparkle && alpha > 0.34) {
+						const ray = particle.radius * 3.4;
+						context.beginPath();
+						context.moveTo(particle.x - ray, particle.y);
+						context.lineTo(particle.x + ray, particle.y);
+						context.moveTo(particle.x, particle.y - ray);
+						context.lineTo(particle.x, particle.y + ray);
+						context.strokeStyle = `rgba(${red}, ${green}, ${blue}, ${alpha * 0.22})`;
+						context.lineWidth = 0.45;
+						context.stroke();
+					}
+				}
+				drawMeteors(time, update);
+				context.globalCompositeOperation = "source-over";
+			};
+
+			const animate = (time: number) => {
+				draw(time, true);
+				previousTime = time;
+				animationId = requestAnimationFrame(animate);
+			};
+
+			const start = () => {
+				cancelAnimationFrame(animationId);
+				previousTime = 0;
+				if (reducedMotion.matches) {
+					draw(performance.now(), false);
+					return;
+				}
+				if (!document.hidden) animationId = requestAnimationFrame(animate);
+			};
+
+			const handleResize = () => {
+				cancelAnimationFrame(resizeId);
+				resizeId = requestAnimationFrame(() => {
+					resizeCanvas();
+					if (reducedMotion.matches) draw(performance.now(), false);
+				});
+			};
+
+			resizeCanvas();
+			scheduleNextMeteor(performance.now());
+			start();
+			window.addEventListener("resize", handleResize, {
+				passive: true,
+				signal: controller.signal,
+			});
+			document.addEventListener("visibilitychange", start, {
+				signal: controller.signal,
+			});
+			reducedMotion.addEventListener("change", start, {
+				signal: controller.signal,
+			});
+
+			const cleanup = () => {
+				cancelAnimationFrame(animationId);
+				cancelAnimationFrame(resizeId);
+				controller.abort();
+				if (ambientWindow.__ambientBackgroundCleanup === cleanup) {
+					delete ambientWindow.__ambientBackgroundCleanup;
+				}
+			};
+			ambientWindow.__ambientBackgroundCleanup = cleanup;
+		}
+	}
+</script>
